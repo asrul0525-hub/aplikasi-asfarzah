@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Cashier\CashierDutyController;
+use App\Http\Controllers\Cashier\CashierManualOrderController;
+use App\Http\Controllers\Cashier\CashierQueueController;
 use App\Http\Controllers\Customer\CustomerOrderController;
 use App\Http\Controllers\Customer\OrderStatusController;
 use App\Http\Controllers\Owner\DiningTableController;
@@ -35,9 +38,17 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/kasir', fn () => Inertia::render('Cashier/Dashboard'))
-        ->middleware('role.cashier_or_owner')
-        ->name('cashier.dashboard');
+    Route::middleware('role.cashier_or_owner')
+        ->prefix('kasir')
+        ->name('cashier.')
+        ->group(function () {
+            Route::get('/', [CashierQueueController::class, 'index'])->name('dashboard');
+            Route::get('/poll', [CashierQueueController::class, 'poll'])->name('poll');
+            Route::post('/duty-name', [CashierDutyController::class, 'store'])->name('duty-name.store');
+            Route::post('/orders/{order}/confirm-cash', [CashierManualOrderController::class, 'confirmCash'])->name('orders.confirm-cash');
+            Route::post('/orders/{order}/fallback-non-cash', [CashierManualOrderController::class, 'confirmFallbackNonCash'])->name('orders.fallback-non-cash');
+            Route::post('/manual-orders', [CashierManualOrderController::class, 'store'])->name('manual-orders.store');
+        });
 
     Route::middleware('role.owner')
         ->prefix('owner')
