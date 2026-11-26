@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Customer\CustomerOrderController;
+use App\Http\Controllers\Customer\OrderStatusController;
 use App\Http\Controllers\Owner\DiningTableController;
 use App\Http\Controllers\Owner\MenuCategoryController;
 use App\Http\Controllers\Owner\MenuItemController;
@@ -10,6 +12,17 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn (Request $request) => redirect(AuthenticatedSessionController::resolveEntryPath($request)));
+
+Route::get('/order/meja/{kode}', [CustomerOrderController::class, 'showTable'])->name('customer.order.table');
+Route::get('/order/takeaway', [CustomerOrderController::class, 'showTakeaway'])->name('customer.order.takeaway');
+Route::post('/order/checkout', [CustomerOrderController::class, 'checkout'])
+    ->middleware('throttle:30,1')
+    ->name('customer.order.checkout');
+
+Route::get('/pesanan/{token}', [OrderStatusController::class, 'show'])->name('customer.order.status');
+Route::get('/pesanan/{token}/status', [OrderStatusController::class, 'poll'])->name('customer.order.status.poll');
+Route::post('/pesanan/{token}/confirm-received', [OrderStatusController::class, 'confirmReceived'])->name('customer.order.confirm-received');
+Route::post('/pesanan/{token}/flag-delayed', [OrderStatusController::class, 'flagDelayed'])->name('customer.order.flag-delayed');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

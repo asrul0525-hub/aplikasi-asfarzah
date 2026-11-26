@@ -5,6 +5,7 @@
 @source "../**/*.blade.php";
 @source "../**/*.jsx";
 @source "../**/*.js";
+@source "../**/*.ts";
 
 @theme {
     --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
