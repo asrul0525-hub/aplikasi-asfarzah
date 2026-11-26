@@ -411,10 +411,28 @@ export default function Dashboard({
     const awaitingPaymentCount = queues.awaitingCash.length + queues.awaitingQris.length;
     const completedCount = queues.completedToday.length;
 
+    function closeAllModals() {
+        setDutyModalOpen(false);
+        setFallbackTargetOrder(null);
+        setQrPreviewOrder(null);
+        setManualModalOpen(false);
+    }
+
     function openDutyModal() {
+        closeAllModals();
         setDutyNameInput(activeCashierName || '');
         setDutyError(null);
         setDutyModalOpen(true);
+    }
+
+    function openQrPreviewModal(order) {
+        closeAllModals();
+        setQrPreviewOrder(order);
+    }
+
+    function openManualOrderModal() {
+        closeAllModals();
+        setManualModalOpen(true);
     }
 
     async function handleSwitchDutyName(event) {
@@ -508,6 +526,7 @@ export default function Dashboard({
     }
 
     function openFallbackModal(order) {
+        closeAllModals();
         setFallbackTargetOrder(order);
         setFallbackChannelInput('Transfer BCA');
         setFallbackError(null);
@@ -645,7 +664,7 @@ export default function Dashboard({
 
                         <button
                             type="button"
-                            onClick={() => setManualModalOpen(true)}
+                            onClick={openManualOrderModal}
                             disabled={!activeCashierName}
                             className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
                         >
@@ -1159,7 +1178,7 @@ export default function Dashboard({
                                             <div className="flex flex-wrap gap-2.5 border-t border-border pt-3">
                                                 <button
                                                     type="button"
-                                                    onClick={() => setQrPreviewOrder(order)}
+                                                    onClick={() => openQrPreviewModal(order)}
                                                     className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-xs font-bold text-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                                                 >
                                                     <Eye className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
