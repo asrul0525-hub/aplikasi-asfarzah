@@ -11,13 +11,15 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class OrderCreationService
 {
     public function __construct(
-        private readonly SettingsService $settingsService
+        private readonly SettingsService $settingsService,
+        private readonly MidtransService $midtransService
     ) {}
 
     /**
@@ -33,7 +35,7 @@ class OrderCreationService
         ?User $createdBy = null,
         ?string $cashierNameSnapshot = null
     ): Order {
-        return DB::transaction(function () use (
+        $order = DB::transaction(function () use (
             $table,
             $items,
             $paymentMethod,
@@ -162,6 +164,36 @@ class OrderCreationService
 
             return $order->load(['diningTable', 'items', 'latestPayment']);
         });
+
+        if (
+            $paymentMethod === PaymentMethod::QrisMidtrans
+            && trim((string) $this->settingsService->midtransConfig()['server_key']) !== ''
+        ) {
+            try {
+                $this->midtransService->createQrisCharge($order);
+            } catch (\Throwable $e) {
+                Log::warning("Midtrans QRIS charge gagal untuk pesanan {$order->order_code}: {$e->getMessage()}");
+
+                $payment = $order->payments()
+                    ->where('method', PaymentMethod::QrisMidtrans)
+                    ->where('status', PaymentStatus::Pending)
+                    ->latest('id')
+                    ->first();
+
+                if ($payment) {
+                    $existingPayload = is_array($payment->gateway_payload) ? $payment->gateway_payload : [];
+                    $payment->forceFill([
+                        'gateway_payload' => array_merge($existingPayload, [
+                            'charge_error' => $e->getMessage(),
+                        ]),
+                    ])->save();
+                }
+            }
+
+            return $order->fresh(['diningTable', 'items', 'latestPayment']);
+        }
+
+        return $order;
     }
 
     /**

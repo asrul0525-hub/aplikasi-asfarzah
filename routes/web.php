@@ -7,6 +7,7 @@ use App\Http\Controllers\Owner\DiningTableController;
 use App\Http\Controllers\Owner\MenuCategoryController;
 use App\Http\Controllers\Owner\MenuItemController;
 use App\Http\Controllers\Owner\SettingsController;
+use App\Http\Controllers\Webhooks\MidtransWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -23,6 +24,8 @@ Route::get('/pesanan/{token}', [OrderStatusController::class, 'show'])->name('cu
 Route::get('/pesanan/{token}/status', [OrderStatusController::class, 'poll'])->name('customer.order.status.poll');
 Route::post('/pesanan/{token}/confirm-received', [OrderStatusController::class, 'confirmReceived'])->name('customer.order.confirm-received');
 Route::post('/pesanan/{token}/flag-delayed', [OrderStatusController::class, 'flagDelayed'])->name('customer.order.flag-delayed');
+
+Route::post('/webhooks/midtrans', [MidtransWebhookController::class, 'handle'])->name('webhooks.midtrans');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
