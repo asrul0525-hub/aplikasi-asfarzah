@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"outline-variant":"#e0bfb7","on-tertiary":"#ffffff","surface-container":"#f0ede9","surface-tint":"#aa3712","on-primary-fixed-variant":"#862200","on-tertiary-container":"#e0edff","background":"#fcf9f4","inverse-primary":"#ffb5a0","tertiary-fixed":"#cfe5ff","surface-variant":"#e5e2dd","on-surface-variant":"#58413b","on-primary-container":"#ffe6e0","surface-bright":"#fcf9f4","error":"#ba1a1a","surface-container-high":"#ebe8e3","tertiary-container":"#006fb0","primary-fixed":"#ffdbd1","on-tertiary-fixed-variant":"#004a78","on-primary-fixed":"#3b0900","on-primary":"#ffffff","on-secondary-fixed-variant":"#6e3900","secondary-fixed":"#ffdcc3","surface-container-highest":"#e5e2dd","surface":"#fcf9f4","on-secondary-container":"#663500","inverse-on-surface":"#f3f0eb","tertiary":"#00568a","primary-fixed-dim":"#ffb5a0","on-tertiary-fixed":"#001d33","on-error-container":"#93000a","error-container":"#ffdad6","inverse-surface":"#31302d","on-error":"#ffffff","on-secondary":"#ffffff","surface-container-low":"#f6f3ee","primary":"#992a04","on-background":"#1c1c19","secondary-container":"#fe932c","on-surface":"#1c1c19","on-secondary-fixed":"#2f1500","surface-container-lowest":"#ffffff","tertiary-fixed-dim":"#99cbff","secondary-fixed-dim":"#ffb77d","primary-container":"#ba421d","outline":"#8c716a","surface-dim":"#dcdad5","secondary":"#904d00"},borderRadius:{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},spacing:{},fontFamily:{headline:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],body:["Plus Jakarta Sans"],label:["Plus Jakarta Sans"]},fontSize:{}}}}</script></head><body class="bg-surface font-body text-on-surface antialiased min-h-screen"><header class="fixed top-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 w-full px-6 flex items-center justify-between gap-4"><div class="flex items-center gap-4"><div class="flex items-center gap-2"><div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">restaurant</span></div><span class="text-lg font-headline font-bold text-on-surface tracking-tight">Kasir Asfarzah</span></div><div class="h-5 w-px bg-surface-variant"></div><div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-low text-xs font-semibold text-on-surface"><span class="w-2 h-2 rounded-full bg-green-600 animate-pulse"></span><span>POS Online</span></div></div><div class="flex items-center gap-3"><nav class="flex items-center gap-2" data-active-classes="bg-primary-container text-on-primary font-bold rounded-lg"><a class="px-3.5 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all flex items-center gap-1.5" data-path="antrian-pesanan" href="#"><span class="material-symbols-outlined text-[18px]">receipt_long</span>Kembali ke Antrian Pesanan</a><a aria-current="page" class="px-3.5 py-2 transition-all bg-primary-container text-on-primary font-bold rounded-lg" data-path="terminal-kasir" href="#">Terminal Kasir</a><a class="px-3.5 py-2 rounded-lg text-sm font-semibold text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="riwayat-transaksi" href="#">Riwayat</a></nav><div class="h-5 w-px bg-surface-variant"></div><div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-xs text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-primary">badge</span><span>Kasir Jaga: <strong class="font-semibold text-on-surface">Rina Oktaviani</strong></span><a class="font-bold text-primary hover:text-on-primary-fixed-variant ml-1" data-path="ganti-kasir" href="#">[Ganti]</a></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="w-full max-w-[1560px] mx-auto px-4 sm:px-6 py-6 font-body">
+<!-- Top Breadcrumb & Status Bar -->
+<div class="mb-5 flex flex-wrap items-center justify-between gap-4 bg-surface-container-lowest p-4 rounded-xl shadow-sm">
+<div class="flex items-center gap-3">
+<a class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-lg bg-surface-container hover:bg-surface-variant text-on-surface font-semibold text-sm transition-colors active:scale-95" data-path="antrian-pesanan" href="#">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span>Kembali ke Antrian</span>
+</a>
+<div class="h-6 w-px bg-surface-container-high hidden sm:block"></div>
+<div>
+<div class="flex items-center gap-2">
+<span class="text-xs uppercase tracking-wider font-bold text-on-surface-variant">Modul Operasional</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+              Kasir Jaga Aktif
+            </span>
+</div>
+<h1 class="text-xl font-bold font-headline text-on-surface leading-tight">Rekonsiliasi Fisik &amp; Kas Keluar Laci</h1>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary">schedule</span>
+<span>Sesi: <strong class="text-on-surface font-semibold">Shift 1 (10:00 - 22:00)</strong></span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary">event</span>
+<span>Tanggal: <strong class="text-on-surface font-semibold tabular-nums">26 Nov 2026</strong></span>
+</div>
+<button class="h-11 px-3.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">print</span>
+<span>Test Thermal 58mm</span>
+</button>
+</div>
+</div>
+<!-- Main Content 2-Column Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- COLUMN 1: KAS KELUAR LACI (5 of 12 cols) -->
+<section class="lg:col-span-5 flex flex-col gap-6">
+<!-- Form Input Kas Keluar -->
+<div class="bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm">
+<div class="flex items-start justify-between gap-3 mb-4">
+<div>
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-primary-container"></span>
+<h2 class="text-lg font-headline font-bold text-on-surface tracking-tight">Kas Keluar Laci</h2>
+</div>
+<p class="text-xs text-on-surface-variant mt-1 leading-relaxed">
+                Pencatatan uang tunai yang diambil langsung dari cash drawer untuk keperluan belanja mendesak.
+              </p>
+</div>
+<span class="material-symbols-outlined text-primary-container text-2xl shrink-0">shopping_bag</span>
+</div>
+<form class="space-y-4" id="cashOutForm">
+<!-- Kategori -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1.5" for="outCategory">
+                Kategori Pengeluaran
+              </label>
+<div class="relative">
+<select class="w-full h-12 pl-3.5 pr-10 rounded-lg bg-surface-container-low text-sm font-semibold text-on-surface appearance-none focus:outline-none focus:bg-surface-container transition-all" id="outCategory">
+<option selected="" value="Belanja Bahan Baku">Belanja Bahan Baku</option>
+<option value="Operasional Dapur">Operasional Dapur</option>
+<option value="Gas/Galon">Gas/Galon</option>
+<option value="Plastik &amp; Kemasan">Plastik &amp; Kemasan</option>
+<option value="Lain-lain">Lain-lain</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[20px]">
+                  keyboard_arrow_down
+                </span>
+</div>
+</div>
+<!-- Nominal Input + Quick Chips -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1.5" for="outNominal">
+                Nominal Pengeluaran
+              </label>
+<div class="relative">
+<div class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-on-surface-variant">Rp</div>
+<input class="w-full h-12 pl-11 pr-4 rounded-lg bg-surface-container-low text-lg font-bold font-headline tabular-nums text-on-surface focus:outline-none focus:bg-surface-container transition-all" id="outNominal" placeholder="0" type="text" value="35.000"/>
+</div>
+<!-- Quick chips -->
+<div class="flex items-center gap-2 mt-2">
+<span class="text-[11px] font-semibold text-on-surface-variant">Tambah cepat:</span>
+<button class="h-8 px-2.5 rounded-full bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" onclick="addChipValue(10000)" type="button">+10rb</button>
+<button class="h-8 px-2.5 rounded-full bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" onclick="addChipValue(20000)" type="button">+20rb</button>
+<button class="h-8 px-2.5 rounded-full bg-surface-container text-xs font-semibold text-on-surface hover:bg-surface-container-high transition-colors active:scale-95" onclick="addChipValue(50000)" type="button">+50rb</button>
+</div>
+</div>
+<!-- Keterangan -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1.5" for="outDescription">
+                Keterangan Belanja
+              </label>
+<input class="w-full h-12 px-3.5 rounded-lg bg-surface-container-low text-sm font-medium text-on-surface focus:outline-none focus:bg-surface-container transition-all" id="outDescription" placeholder="Contoh: Beli minyak goreng 2L" type="text" value="Beli es batu &amp; gas elpiji 3kg"/>
+</div>
+<!-- Notice Info -->
+<div class="rounded-lg p-3 bg-surface-container-low flex items-start gap-2.5">
+<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0 mt-0.5">info</span>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+                Dicatat oleh Kasir Jaga: <strong class="text-on-surface">Rina</strong>. Otomatis masuk pembukuan Owner tanpa menampilkan kalkulasi profit toko di layar kasir.
+              </p>
+</div>
+<!-- Primary Action Button -->
+<button class="w-full h-12 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.98]" onclick="recordCashOut()" type="button">
+<span class="material-symbols-outlined text-[20px]">payments</span>
+<span>Catat Kas Keluar</span>
+</button>
+</form>
+</div>
+<!-- History Kas Keluar Laci Hari Ini -->
+<div class="bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm">
+<div class="flex items-center justify-between gap-3 mb-4">
+<div>
+<h3 class="text-base font-headline font-bold text-on-surface">Kas Keluar Laci Hari Ini</h3>
+<p class="text-xs text-on-surface-variant mt-0.5">26 Nov 2026 · Shift Aktif</p>
+</div>
+<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-surface-container text-on-surface">
+              2 Transaksi
+            </span>
+</div>
+<!-- List Items -->
+<div class="space-y-3">
+<div class="p-3.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-3 transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">receipt</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono font-bold text-on-surface-variant">11:15</span>
+<span class="text-xs font-semibold px-2 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant">Belanja Bahan</span>
+</div>
+<p class="text-sm font-semibold text-on-surface truncate mt-0.5">Plastik kemasan</p>
+<p class="text-[11px] text-on-surface-variant">Oleh: Rina Oktaviani</p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="text-sm font-bold font-headline text-error tabular-nums">- Rp 30.000</span>
+<p class="text-[10px] text-on-surface-variant">Laci Tunai</p>
+</div>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-3 transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-3 min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">local_fire_department</span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-2">
+<span class="text-xs font-mono font-bold text-on-surface-variant">13:40</span>
+<span class="text-xs font-semibold px-2 py-0.2 rounded-full bg-surface-container-high text-on-surface-variant">Bahan Baku</span>
+</div>
+<p class="text-sm font-semibold text-on-surface truncate mt-0.5">Es batu &amp; gas elpiji</p>
+<p class="text-[11px] text-on-surface-variant">Oleh: Rina Oktaviani</p>
+</div>
+</div>
+<div class="text-right shrink-0">
+<span class="text-sm font-bold font-headline text-error tabular-nums">- Rp 35.000</span>
+<p class="text-[10px] text-on-surface-variant">Laci Tunai</p>
+</div>
+</div>
+</div>
+<!-- Subtotal Alert Bar -->
+<div class="mt-4 p-3.5 rounded-lg bg-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">account_balance_wallet</span>
+<span class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Total Kas Keluar Laci</span>
+</div>
+<span class="text-base font-bold font-headline tabular-nums text-error">Rp 65.000</span>
+</div>
+<!-- Visual Illustration Context -->
+<div class="mt-4 pt-3 flex items-center gap-3 text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-green-700">lock_clock</span>
+<span>Semua kas keluar memotong saldo ekspektasi kas fisik secara otomatis.</span>
+</div>
+</div>
+</section>
+<!-- COLUMN 2: TUTUP KASIR HARIAN & REKONSILIASI (7 of 12 cols) -->
+<section class="lg:col-span-7 flex flex-col gap-6">
+<div class="bg-surface-container-lowest rounded-xl p-5 sm:p-6 shadow-sm">
+<!-- Header Card -->
+<div class="flex flex-wrap items-center justify-between gap-3 pb-4">
+<div>
+<div class="flex items-center gap-2.5">
+<span class="w-2.5 h-2.5 rounded-full bg-green-600"></span>
+<h2 class="text-xl font-headline font-bold text-on-surface">Tutup Kasir Harian</h2>
+<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-surface-container text-on-surface">
+                  1x per Hari
+                </span>
+</div>
+<p class="text-xs text-on-surface-variant mt-1">
+                Rekonsiliasi fisik uang tunai laci kasir vs transaksi sistem kasir.
+              </p>
+</div>
+<div class="text-right">
+<span class="text-xs font-semibold text-on-surface-variant">Status Form</span>
+<div class="text-sm font-bold text-green-700 flex items-center gap-1 justify-end">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+                Siap Rekap Shift
+              </div>
+</div>
+</div>
+<!-- Section 1: Breakdown Omset Pembayaran -->
+<div class="mb-5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-2.5 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">point_of_sale</span>
+              1. Penerimaan Transaksi Penjualan
+            </h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Tunai -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Penjualan Tunai</span>
+<span class="material-symbols-outlined text-[16px] text-green-700">attach_money</span>
+</div>
+<div class="text-base font-bold font-headline text-on-surface tabular-nums mt-1">
+                    Rp 1.450.000
+                  </div>
+</div>
+<span class="mt-2 inline-flex items-center text-[10px] font-bold text-green-800 bg-green-100 px-2 py-0.5 rounded-full self-start">
+                  Tunai Kasir
+                </span>
+</div>
+<!-- QRIS Midtrans -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">QRIS Midtrans</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">qr_code_2</span>
+</div>
+<div class="text-base font-bold font-headline text-on-surface tabular-nums mt-1">
+                    Rp 2.180.000
+                  </div>
+</div>
+<span class="mt-2 inline-flex items-center text-[10px] font-bold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full self-start">
+                  Masuk Bank Otomatis
+                </span>
+</div>
+<!-- EDC / Transfer -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Non-Tunai Cadangan</span>
+<span class="material-symbols-outlined text-[16px] text-teal-700">credit_card</span>
+</div>
+<div class="text-base font-bold font-headline text-on-surface tabular-nums mt-1">
+                    Rp 120.000
+                  </div>
+</div>
+<span class="mt-2 inline-flex items-center text-[10px] font-bold text-teal-800 bg-teal-100 px-2 py-0.5 rounded-full self-start">
+                  EDC / Transfer Manual
+                </span>
+</div>
+</div>
+</div>
+<!-- Section 2: Penyesuaian Kas Laci -->
+<div class="mb-5">
+<h3 class="text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-2.5 flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+              2. Penyesuaian Uang Tunai di Laci
+            </h3>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+<!-- Modal Awal Floating Cash -->
+<div class="p-3.5 rounded-lg bg-surface-container-low">
+<label class="block text-xs text-on-surface-variant font-medium mb-1" for="floatingCash">
+                  Modal Awal Laci (Floating)
+                </label>
+<div class="relative">
+<span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-on-surface-variant">Rp</span>
+<input class="w-full h-9 pl-8 pr-2 text-sm font-bold font-headline tabular-nums rounded bg-surface-container-lowest text-on-surface focus:outline-none" id="floatingCash" oninput="recalculateDrawer()" type="text" value="200.000"/>
+</div>
+<span class="text-[10px] text-on-surface-variant mt-1.5 block">+ Ditambahkan ke laci</span>
+</div>
+<!-- Refund Tunai -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Refund Tunai Laci</span>
+<span class="material-symbols-outlined text-[16px] text-error">assignment_return</span>
+</div>
+<div class="text-base font-bold font-headline text-error tabular-nums mt-1">
+                    - Rp 25.000
+                  </div>
+</div>
+<span class="text-[10px] text-on-surface-variant mt-1 block">1 pesanan dibatalkan</span>
+</div>
+<!-- Kas Keluar Laci Total -->
+<div class="p-3.5 rounded-lg bg-surface-container-low flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between">
+<span class="text-xs text-on-surface-variant font-medium">Kas Keluar Laci</span>
+<span class="material-symbols-outlined text-[16px] text-error">outbox</span>
+</div>
+<div class="text-base font-bold font-headline text-error tabular-nums mt-1" id="drawerCashOutBadge">
+                    - Rp 65.000
+                  </div>
+</div>
+<span class="text-[10px] text-on-surface-variant mt-1 block">2 transaksi belanja dapur</span>
+</div>
+</div>
+</div>
+<!-- Section 3: Highlighted Box - Tunai Seharusnya di Laci -->
+<div class="mb-5 p-5 rounded-xl bg-amber-50">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-amber-800 text-[20px]">calculate</span>
+<span class="text-xs font-bold uppercase tracking-wider text-amber-900">Tunai Seharusnya di Laci (Sistem)</span>
+</div>
+<p class="text-[11px] text-amber-800 mt-1">
+                  Rumus: Modal Awal + Total Tunai - Refund Tunai Laci - Kas Keluar Laci
+                </p>
+<div class="text-xs font-mono text-amber-900 mt-0.5">
+                  Rp 200.000 + Rp 1.450.000 - Rp 25.000 - Rp 65.000
+                </div>
+</div>
+<div class="text-left sm:text-right shrink-0">
+<div class="text-3xl font-extrabold font-headline tabular-nums text-amber-950" id="expectedDrawerCash">
+                  Rp 1.560.000
+                </div>
+<span class="text-xs font-semibold text-amber-800">Target hitung fisik laci</span>
+</div>
+</div>
+</div>
+<!-- Section 4: Physical Count & Cashier Validation -->
+<div class="space-y-4">
+<div class="p-4 rounded-xl bg-surface-container-low">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+<label class="text-xs font-bold uppercase tracking-wider text-on-surface" for="physicalCashInput">
+                  Uang Tunai Fisik Dihitung Kasir
+                </label>
+<button class="text-xs font-semibold text-primary inline-flex items-center gap-1 hover:underline" onclick="openBreakdownHelper()" type="button">
+<span class="material-symbols-outlined text-[16px]">receipt_long</span>
+                  Pecahan Uang Kertas &amp; Logam
+                </button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+<div class="sm:col-span-7 relative">
+<span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-on-surface-variant">Rp</span>
+<input class="w-full h-12 pl-11 pr-4 rounded-lg bg-surface-container-lowest text-xl font-bold font-headline tabular-nums text-on-surface focus:outline-none" id="physicalCashInput" oninput="recalculateVariance()" placeholder="Masukkan jumlah fisik laci" type="text" value="1.560.000"/>
+</div>
+<div class="sm:col-span-5 flex items-center">
+<div class="w-full h-12 px-3 rounded-lg bg-green-100 text-green-900 flex items-center justify-between" id="varianceStatusBadge">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-green-700 text-[20px]">check_circle</span>
+<span class="text-xs font-bold">Uang Laci Klop</span>
+</div>
+<span class="text-xs font-mono font-bold" id="varianceText">Selisih: Rp 0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Catatan Kasir -->
+<div>
+<label class="block text-xs font-bold uppercase tracking-wider text-on-surface-variant mb-1.5" for="shiftNotes">
+                Catatan Kasir (Opsional)
+              </label>
+<textarea class="w-full p-3 rounded-lg bg-surface-container-low text-xs font-medium text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:bg-surface-container transition-all" id="shiftNotes" placeholder="Tuliskan keterangan jika terdapat selisih uang, titipan, atau catatan operasional shift..." rows="2"></textarea>
+</div>
+<!-- Primary Big Full-Width CTA -->
+<button class="w-full h-14 rounded-lg bg-primary-container hover:bg-primary text-on-primary font-bold text-base flex items-center justify-center gap-3 shadow-md hover:shadow-lg transition-all active:scale-[0.99]" onclick="submitShiftClose()" type="button">
+<span class="material-symbols-outlined text-[24px]">task_alt</span>
+<span>Simpan Tutup Kasir Harian &amp; Cetak Rekap Shift</span>
+</button>
+<!-- Bottom Print Driver Note -->
+<div class="flex items-center justify-center gap-2 text-center text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">print</span>
+<span>Struk rekapitulasi shift akan langsung dicetak via printer thermal <strong>RawBT 58mm</strong> (32 karakter).</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Quick Modal Drawer Breakdown / Calculator (Hidden by default, interactive) -->
+<div class="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm hidden items-center justify-center p-4" id="breakdownModal">
+<div class="bg-surface-container-lowest max-w-md w-full rounded-xl p-5 shadow-2xl space-y-4">
+<div class="flex items-center justify-between pb-2">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">calculate</span>
+<h3 class="font-bold font-headline text-base text-on-surface">Hitung Pecahan Uang Fisik</h3>
+</div>
+<button class="text-on-surface-variant hover:text-on-surface" onclick="closeBreakdownHelper()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="space-y-2 max-h-72 overflow-y-auto pr-1">
+<div class="flex items-center justify-between gap-3 text-xs bg-surface-container-low p-2 rounded">
+<span class="font-bold text-on-surface">Rp 100.000</span>
+<div class="flex items-center gap-2">
+<input class="w-16 h-8 text-center bg-surface-container-lowest rounded font-bold" id="cnt100k" min="0" oninput="calcBills()" type="number" value="12"/>
+<span class="font-mono w-24 text-right" id="sub100k">Rp 1.200.000</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-3 text-xs bg-surface-container-low p-2 rounded">
+<span class="font-bold text-on-surface">Rp 50.000</span>
+<div class="flex items-center gap-2">
+<input class="w-16 h-8 text-center bg-surface-container-lowest rounded font-bold" id="cnt50k" min="0" oninput="calcBills()" type="number" value="6"/>
+<span class="font-mono w-24 text-right" id="sub50k">Rp 300.000</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-3 text-xs bg-surface-container-low p-2 rounded">
+<span class="font-bold text-on-surface">Rp 20.000</span>
+<div class="flex items-center gap-2">
+<input class="w-16 h-8 text-center bg-surface-container-lowest rounded font-bold" id="cnt20k" min="0" oninput="calcBills()" type="number" value="2"/>
+<span class="font-mono w-24 text-right" id="sub20k">Rp 40.000</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-3 text-xs bg-surface-container-low p-2 rounded">
+<span class="font-bold text-on-surface">Rp 10.000</span>
+<div class="flex items-center gap-2">
+<input class="w-16 h-8 text-center bg-surface-container-lowest rounded font-bold" id="cnt10k" min="0" oninput="calcBills()" type="number" value="1"/>
+<span class="font-mono w-24 text-right" id="sub10k">Rp 10.000</span>
+</div>
+</div>
+<div class="flex items-center justify-between gap-3 text-xs bg-surface-container-low p-2 rounded">
+<span class="font-bold text-on-surface">Rp 5.000 &amp; Koin</span>
+<div class="flex items-center gap-2">
+<input class="w-16 h-8 text-center bg-surface-container-lowest rounded font-bold" id="cnt5k" min="0" oninput="calcBills()" type="number" value="2"/>
+<span class="font-mono w-24 text-right" id="sub5k">Rp 10.000</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div>
+<span class="text-xs text-on-surface-variant block">Total Hasil Hitung:</span>
+<span class="text-lg font-bold font-headline text-on-surface tabular-nums" id="modalTotalSum">Rp 1.560.000</span>
+</div>
+<button class="h-10 px-4 rounded-lg bg-primary-container text-on-primary font-bold text-xs hover:bg-primary transition-colors" onclick="applyBreakdownToInput()" type="button">
+            Gunakan Nominal Ini
+          </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple helper to parse formatted Indonesian IDR text back to number
+  function parseRp(val) {
+    if (!val) return 0;
+    const clean = val.toString().replace(/[^0-9]/g, '');
+    return parseInt(clean, 10) || 0;
+  }
+
+  function formatRp(num) {
+    return 'Rp ' + (num || 0).toLocaleString('id-ID');
+  }
+
+  function addChipValue(amount) {
+    const input = document.getElementById('outNominal');
+    const curr = parseRp(input.value);
+    const updated = curr + amount;
+    input.value = updated.toLocaleString('id-ID');
+  }
+
+  function recordCashOut() {
+    const nominal = parseRp(document.getElementById('outNominal').value);
+    const category = document.getElementById('outCategory').value;
+    const desc = document.getElementById('outDescription').value;
+
+    if (!nominal || nominal <= 0) {
+      alert('Masukkan nominal kas keluar yang valid.');
+      return;
+    }
+
+    alert('Kas keluar Rp ' + nominal.toLocaleString('id-ID') + ' (' + category + ' - ' + desc + ') berhasil dicatat & memotong saldo kas laci.');
+  }
+
+  function recalculateDrawer() {
+    const modalAwal = parseRp(document.getElementById('floatingCash').value);
+    const penjualanTunai = 1450000;
+    const refundTunai = 25000;
+    const kasKeluar = 65000;
+
+    const expected = modalAwal + penjualanTunai - refundTunai - kasKeluar;
+    document.getElementById('expectedDrawerCash').innerText = formatRp(expected);
+    recalculateVariance();
+  }
+
+  function recalculateVariance() {
+    const expected = parseRp(document.getElementById('expectedDrawerCash').innerText);
+    const physical = parseRp(document.getElementById('physicalCashInput').value);
+    const diff = physical - expected;
+
+    const badge = document.getElementById('varianceStatusBadge');
+    const text = document.getElementById('varianceText');
+
+    if (diff === 0) {
+      badge.className = 'w-full h-12 px-3 rounded-lg bg-green-100 text-green-900 flex items-center justify-between';
+      badge.innerHTML = `
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-green-700 text-[20px]">check_circle</span>
+          <span class="text-xs font-bold">Uang Laci Klop</span>
+        </div>
+        <span class="text-xs font-mono font-bold">Selisih: Rp 0</span>
+      `;
+    } else if (diff < 0) {
+      badge.className = 'w-full h-12 px-3 rounded-lg bg-red-100 text-red-900 flex items-center justify-between';
+      badge.innerHTML = `
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-error text-[20px]">error</span>
+          <span class="text-xs font-bold">Kurang Kas Fisik</span>
+        </div>
+        <span class="text-xs font-mono font-bold">- Rp ${Math.abs(diff).toLocaleString('id-ID')}</span>
+      `;
+    } else {
+      badge.className = 'w-full h-12 px-3 rounded-lg bg-amber-100 text-amber-900 flex items-center justify-between';
+      badge.innerHTML = `
+        <div class="flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-amber-700 text-[20px]">warning</span>
+          <span class="text-xs font-bold">Lebih Kas Fisik</span>
+        </div>
+        <span class="text-xs font-mono font-bold">+ Rp ${diff.toLocaleString('id-ID')}</span>
+      `;
+    }
+  }
+
+  function submitShiftClose() {
+    const physical = parseRp(document.getElementById('physicalCashInput').value);
+    const expected = parseRp(document.getElementById('expectedDrawerCash').innerText);
+    const diff = physical - expected;
+
+    let confirmMsg = 'Konfirmasi Tutup Kasir Harian?\\n\\n' +
+      '• Modal Awal: Rp ' + parseRp(document.getElementById('floatingCash').value).toLocaleString('id-ID') + '\\n' +
+      '• Penjualan Tunai: Rp 1.450.000\\n' +
+      '• Kas Keluar: -Rp 65.000\\n' +
+      '• Refund: -Rp 25.000\\n' +
+      '• Uang Fisik Terhitung: Rp ' + physical.toLocaleString('id-ID') + '\\n' +
+      '• Status Selisih: ' + (diff === 0 ? 'SESUAI (Rp 0)' : 'Selisih Rp ' + diff.toLocaleString('id-ID')) + '\\n\\n' +
+      'Rekap shift akan dicetak ke printer thermal 58mm.';
+
+    if (confirm(confirmMsg)) {
+      alert('Tutup kasir berhasil tersimpan! Perintah cetak rekap shift telah dikirim ke RawBT Service.');
+    }
+  }
+
+  // Modal Calculator helper logic
+  function openBreakdownHelper() {
+    const modal = document.getElementById('breakdownModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    calcBills();
+  }
+
+  function closeBreakdownHelper() {
+    const modal = document.getElementById('breakdownModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function calcBills() {
+    const c100 = (parseInt(document.getElementById('cnt100k').value, 10) || 0) * 100000;
+    const c50 = (parseInt(document.getElementById('cnt50k').value, 10) || 0) * 50000;
+    const c20 = (parseInt(document.getElementById('cnt20k').value, 10) || 0) * 20000;
+    const c10 = (parseInt(document.getElementById('cnt10k').value, 10) || 0) * 10000;
+    const c5 = (parseInt(document.getElementById('cnt5k').value, 10) || 0) * 5000;
+
+    document.getElementById('sub100k').innerText = 'Rp ' + c100.toLocaleString('id-ID');
+    document.getElementById('sub50k').innerText = 'Rp ' + c50.toLocaleString('id-ID');
+    document.getElementById('sub20k').innerText = 'Rp ' + c20.toLocaleString('id-ID');
+    document.getElementById('sub10k').innerText = 'Rp ' + c10.toLocaleString('id-ID');
+    document.getElementById('sub5k').innerText = 'Rp ' + c5.toLocaleString('id-ID');
+
+    const total = c100 + c50 + c20 + c10 + c5;
+    document.getElementById('modalTotalSum').innerText = 'Rp ' + total.toLocaleString('id-ID');
+  }
+
+  function applyBreakdownToInput() {
+    const totalText = document.getElementById('modalTotalSum').innerText;
+    const num = parseRp(totalText);
+    document.getElementById('physicalCashInput').value = num.toLocaleString('id-ID');
+    closeBreakdownHelper();
+    recalculateVariance();
+  }
+</script></main></body></html>

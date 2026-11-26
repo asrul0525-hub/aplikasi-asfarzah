@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-container-high":"#ebe8e3","on-primary-fixed":"#3b0900","surface-container-highest":"#e5e2dd","on-secondary-container":"#663500","on-surface":"#1c1c19","tertiary-fixed-dim":"#99cbff","on-secondary-fixed":"#2f1500","surface-container-low":"#f6f3ee","primary-fixed":"#ffdbd1","inverse-primary":"#ffb5a0","background":"#fcf9f4","surface":"#fcf9f4","primary":"#992a04","secondary-fixed":"#ffdcc3","on-tertiary-container":"#e0edff","surface-variant":"#e5e2dd","surface-container":"#f0ede9","on-secondary":"#ffffff","secondary-container":"#fe932c","on-background":"#1c1c19","primary-fixed-dim":"#ffb5a0","outline-variant":"#e0bfb7","on-primary-container":"#ffe6e0","tertiary-container":"#006fb0","on-surface-variant":"#58413b","surface-bright":"#fcf9f4","inverse-surface":"#31302d","primary-container":"#ba421d","secondary":"#904d00","surface-container-lowest":"#ffffff","outline":"#8c716a","error":"#ba1a1a","on-tertiary-fixed":"#001d33","surface-dim":"#dcdad5","on-tertiary-fixed-variant":"#004a78","tertiary-fixed":"#cfe5ff","on-primary-fixed-variant":"#862200","on-error-container":"#93000a","on-error":"#ffffff","on-secondary-fixed-variant":"#6e3900","inverse-on-surface":"#f3f0eb","tertiary":"#00568a","secondary-fixed-dim":"#ffb77d","on-tertiary":"#ffffff","error-container":"#ffdad6","on-primary":"#ffffff","surface-tint":"#aa3712"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{},fontFamily:{headline:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],body:["Plus Jakarta Sans"],label:["Plus Jakarta Sans"]},fontSize:{}}}}</script></head><body class="bg-surface font-body text-on-surface antialiased"><aside class="fixed left-0 top-0 h-screen w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 overflow-y-auto"><div class="h-16 px-6 flex items-center gap-3 bg-surface-container-low"><div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary shadow-sm flex-shrink-0"><span class="material-symbols-outlined text-[22px]">skillet</span></div><div class="flex flex-col min-w-0"><span class="text-sm font-headline font-bold text-on-surface tracking-tight truncate">Warung Asfarzah</span><div class="flex items-center gap-1.5"><span class="text-[11px] font-semibold text-primary uppercase tracking-wider">Owner Backoffice</span></div></div></div><nav class="flex-1 px-3 py-4 space-y-1.5" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg shadow-sm"><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="dashboard-laporan" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Dashboard &amp; Laporan</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="pengeluaran" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span>Pengeluaran</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="refund-transfer" href="#"><span class="material-symbols-outlined text-[20px]">currency_exchange</span><span>Refund Transfer</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="menu-kategori" href="#"><span class="material-symbols-outlined text-[20px]">restaurant_menu</span><span>Menu &amp; Kategori</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="meja-qr-code" href="#"><span class="material-symbols-outlined text-[20px]">qr_code_2</span><span>Meja &amp; QR Code</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="log-audit" href="#"><span class="material-symbols-outlined text-[20px]">history</span><span>Log Audit</span></a><a class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="akun-pengaturan" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Akun &amp; Pengaturan</span></a></nav></div><div class="p-3 m-3 bg-surface-container rounded-xl flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-3 min-w-0"><div class="relative flex-shrink-0"><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-600 rounded-full ring-2 ring-surface-container"></span></div><div class="min-w-0 flex-1"><p class="text-xs font-semibold text-on-surface truncate leading-tight">Asfarzah Owner</p><p class="text-[11px] text-on-surface-variant truncate">Admin Resto (Online)</p></div></div><button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface transition-colors flex-shrink-0" title="Menu Akun" type="button"><span class="material-symbols-outlined text-[18px]">more_vert</span></button></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-8 shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-3"><div class="flex items-center gap-2 text-xs font-medium text-on-surface-variant bg-surface-container px-3 py-1.5 rounded-full"><span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Outlet Utama · Buka 10:00 - 22:00</span></div><div class="hidden lg:flex items-center gap-1.5 text-xs text-on-surface-variant font-mono tabular-nums bg-surface-container px-3 py-1.5 rounded-full"><span class="material-symbols-outlined text-[14px]">schedule</span><span>Live Sync: Aktif</span></div></div><div class="flex items-center gap-3"><div class="relative hidden sm:block"><span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-on-surface-variant">search</span><input class="w-64 pl-9 pr-4 py-1.5 text-xs rounded-lg bg-surface-container text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Cari transaksi, menu, meja..." type="search"/></div><button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors relative" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span></button><button class="w-9 h-9 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">help_outline</span></button><div class="h-5 w-px bg-outline-variant/40 mx-1"></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 bg-surface"><div class="flex flex-col w-full px-8 py-7 space-y-7 max-w-[1600px] mx-auto">
+<!-- Top Header & Controls -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div class="space-y-1">
+<h1 class="text-2xl font-headline font-extrabold tracking-tight text-on-surface">
+        Dashboard Pembukuan &amp; Arus Kas
+      </h1>
+<p class="text-xs text-on-surface-variant font-medium">
+        Rekapitulasi keuangan harian, performa dapur, dan arus kas bersih Warung Asfarzah.
+      </p>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<!-- Date Filter Pills -->
+<div class="flex items-center p-1 bg-surface-container rounded-lg">
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-primary-container text-on-primary-container shadow-sm transition-all" type="button">
+          Hari Ini
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+          7 Hari
+        </button>
+<button class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-on-surface-variant hover:text-on-surface transition-colors" type="button">
+          Bulan Ini
+        </button>
+</div>
+<!-- Custom Date Dropdown -->
+<button class="h-9 px-3.5 rounded-lg bg-surface-container-lowest text-xs font-medium text-on-surface flex items-center gap-2 shadow-sm hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[17px] text-on-surface-variant">calendar_today</span>
+<span>26 Nov 2026</span>
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant ml-0.5">expand_more</span>
+</button>
+<!-- Live Badge -->
+<div class="h-9 px-3 rounded-lg bg-surface-container-lowest flex items-center gap-2 shadow-sm text-[11px] font-mono tabular-nums text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+<span>Live • 12:45 WIB</span>
+</div>
+<!-- Export Action -->
+<button class="h-9 px-4 rounded-lg bg-surface-container-lowest text-xs font-bold text-on-surface flex items-center gap-2 shadow-sm hover:bg-surface-container active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[17px] text-primary">download</span>
+<span>Ekspor CSV</span>
+</button>
+</div>
+</div>
+<!-- Key Metrics 6-Card Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
+<!-- Card 1: Omzet Kotor -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant">Omzet Kotor</span>
+<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>+14%
+        </span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-on-surface tracking-tight tabular-nums">Rp 3.750.000</p>
+</div>
+<p class="text-[11px] text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-primary">receipt_long</span>
+<span>82 transaksi tercatat</span>
+</p>
+</div>
+<!-- Card 2: Total Refund -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant">Total Refund</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEE2E2] text-[#991B1B]">
+          2 Pesanan
+        </span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-[#DC2626] tracking-tight tabular-nums">-Rp 55.000</p>
+</div>
+<p class="text-[11px] text-[#991B1B] truncate" title="1 Laci Kasir, 1 QRIS">
+        1 Laci Kasir, 1 QRIS
+      </p>
+</div>
+<!-- Card 3: Omzet Bersih -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between ring-1 ring-primary/20">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-primary">Omzet Bersih</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FBEAE4] text-[#8C2D11]">
+          Net Sales
+        </span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-on-surface tracking-tight tabular-nums">Rp 3.695.000</p>
+</div>
+<p class="text-[11px] text-on-surface-variant truncate">
+        Setelah dipotong refund
+      </p>
+</div>
+<!-- Card 4: Total Pengeluaran -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant">Pengeluaran</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">shopping_bag</span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-on-surface tracking-tight tabular-nums">Rp 1.240.000</p>
+</div>
+<p class="text-[11px] text-on-surface-variant truncate" title="Kasir Rp65rb + Owner Rp1.175rb">
+        Kasir Rp65k + Owner Rp1.175k
+      </p>
+</div>
+<!-- Card 5: Estimasi Untung Arus Kas -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant">Arus Kas Bersih</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+          Surplus
+        </span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-[#15803D] tracking-tight tabular-nums">+Rp 2.455.000</p>
+</div>
+<p class="text-[11px] text-on-surface-variant truncate">
+        Kas operasional riil hari ini
+      </p>
+</div>
+<!-- Card 6: Waktu Antar -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant">Avg Waktu Antar</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E]">
+          3 Warning
+        </span>
+</div>
+<div class="my-2.5">
+<p class="text-xl font-headline font-extrabold text-on-surface tracking-tight tabular-nums">12,4 <span class="text-xs font-normal text-on-surface-variant">menit</span></p>
+</div>
+<p class="text-[11px] text-[#92400E] truncate" title="Meja 01, Meja 04, Bungkus">
+        3 tiket lewat SLA 25 mnt
+      </p>
+</div>
+</div>
+<!-- Middle Row: Financial Breakdown + 7-Day Cash Flow Chart -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+<!-- Left: Payment Methods Breakdown (5 cols) -->
+<div class="lg:col-span-5 bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between space-y-6">
+<div>
+<div class="flex items-center justify-between mb-1">
+<h2 class="text-base font-headline font-bold text-on-surface">Pecahan Pemasukan per Metode</h2>
+<span class="text-xs font-mono font-semibold text-primary tabular-nums">Total Rp 3,75Jt</span>
+</div>
+<p class="text-xs text-on-surface-variant">Distribusi pembayaran transaksi lunas shift hari ini</p>
+</div>
+<!-- Segmented Bar Visualization -->
+<div class="space-y-2">
+<div class="h-3 w-full bg-surface-container rounded-full overflow-hidden flex">
+<div class="h-full bg-primary-container transition-all" style="width: 58.1%;" title="QRIS: 58.1%"></div>
+<div class="h-full bg-secondary-container transition-all" style="width: 38.7%;" title="Tunai: 38.7%"></div>
+<div class="h-full bg-tertiary-container transition-all" style="width: 3.2%;" title="Transfer / EDC: 3.2%"></div>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant px-0.5">
+<span>QRIS (58%)</span>
+<span>Tunai (39%)</span>
+<span>Cadangan (3%)</span>
+</div>
+</div>
+<!-- Detail Method Rows -->
+<div class="space-y-3">
+<!-- QRIS -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[19px]">qr_code_scanner</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">QRIS Midtrans</p>
+<p class="text-[11px] text-on-surface-variant">Settlement harian otomatis • 49 trx</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs font-bold font-mono text-on-surface tabular-nums">Rp 2.180.000</p>
+<span class="inline-block text-[10px] font-semibold text-primary">58,1%</span>
+</div>
+</div>
+<!-- Tunai -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[19px]">payments</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">Tunai (Laci Kasir)</p>
+<p class="text-[11px] text-on-surface-variant">Uang fisik kasir shift 1 • 30 trx</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs font-bold font-mono text-on-surface tabular-nums">Rp 1.450.000</p>
+<span class="inline-block text-[10px] font-semibold text-secondary">38,7%</span>
+</div>
+</div>
+<!-- Non-Tunai Cadangan -->
+<div class="flex items-center justify-between p-3 rounded-lg bg-surface-container-low">
+<div class="flex items-center gap-3">
+<div class="w-9 h-9 rounded-lg bg-tertiary-container text-on-tertiary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[19px]">credit_card</span>
+</div>
+<div>
+<p class="text-xs font-bold text-on-surface">Transfer / EDC Cadangan</p>
+<p class="text-[11px] text-on-surface-variant">BCA / Mandiri manual • 3 trx</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs font-bold font-mono text-on-surface tabular-nums">Rp 120.000</p>
+<span class="inline-block text-[10px] font-semibold text-tertiary">3,2%</span>
+</div>
+</div>
+</div>
+<!-- Quick reconcile alert box -->
+<div class="p-3 bg-surface-container rounded-lg flex items-start gap-2.5 text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">verified_user</span>
+<p class="leading-relaxed text-[11px]">
+          Semua transaksi QRIS telah tervalidasi via webhook Midtrans. Tidak ada selisih pembayaran antara POS &amp; mutasi bank.
+        </p>
+</div>
+</div>
+<!-- Right: 7-Day Cash Flow Chart (7 cols) -->
+<div class="lg:col-span-7 bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<h2 class="text-base font-headline font-bold text-on-surface">Grafik Arus Kas 7 Hari Terakhir</h2>
+<p class="text-xs text-on-surface-variant">Komparasi Omzet Bersih vs Pengeluaran Harian</p>
+</div>
+<!-- Chart Legend -->
+<div class="flex items-center gap-4 text-xs">
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="w-3 h-3 rounded bg-primary-container"></span>
+<span>Omzet Bersih</span>
+</div>
+<div class="flex items-center gap-1.5 font-medium text-on-surface">
+<span class="w-3 h-3 rounded bg-surface-variant"></span>
+<span>Pengeluaran</span>
+</div>
+</div>
+</div>
+<!-- Bar Chart Visualizer -->
+<div class="relative pt-6 pb-2">
+<!-- SVG Backdrop Grid Lines -->
+<div class="h-56 w-full flex items-end justify-between gap-2 sm:gap-4 px-2">
+<!-- Day 1: 20 Nov -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 3.200k ~ 70%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container/85 rounded-t group-hover:bg-primary-container transition-all" style="height: 70%;" title="20 Nov: Omzet Rp 3.200.000"></div>
+<!-- Beban (Rp 950k ~ 21%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 21%;" title="20 Nov: Beban Rp 950.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-on-surface">20</span>
+<span class="block text-[10px] text-on-surface-variant">Rab</span>
+</div>
+</div>
+<!-- Day 2: 21 Nov -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 2.850k ~ 62%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container/85 rounded-t group-hover:bg-primary-container transition-all" style="height: 62%;" title="21 Nov: Omzet Rp 2.850.000"></div>
+<!-- Beban (Rp 1.100k ~ 24%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 24%;" title="21 Nov: Beban Rp 1.100.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-on-surface">21</span>
+<span class="block text-[10px] text-on-surface-variant">Kam</span>
+</div>
+</div>
+<!-- Day 3: 22 Nov -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 3.400k ~ 74%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container/85 rounded-t group-hover:bg-primary-container transition-all" style="height: 74%;" title="22 Nov: Omzet Rp 3.400.000"></div>
+<!-- Beban (Rp 800k ~ 17%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 17%;" title="22 Nov: Beban Rp 800.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-on-surface">22</span>
+<span class="block text-[10px] text-on-surface-variant">Jum</span>
+</div>
+</div>
+<!-- Day 4: 23 Nov (Weekend) -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 4.100k ~ 90%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container/85 rounded-t group-hover:bg-primary-container transition-all" style="height: 90%;" title="23 Nov: Omzet Rp 4.100.000"></div>
+<!-- Beban (Rp 1.450k ~ 32%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 32%;" title="23 Nov: Beban Rp 1.450.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-primary">23</span>
+<span class="block text-[10px] font-semibold text-primary">Sab</span>
+</div>
+</div>
+<!-- Day 5: 24 Nov (Weekend peak) -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 4.550k ~ 100%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container rounded-t shadow-sm" style="height: 100%;" title="24 Nov: Omzet Rp 4.550.000"></div>
+<!-- Beban (Rp 1.600k ~ 35%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 35%;" title="24 Nov: Beban Rp 1.600.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-primary">24</span>
+<span class="block text-[10px] font-semibold text-primary">Min</span>
+</div>
+</div>
+<!-- Day 6: 25 Nov -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 3.100k ~ 68%) -->
+<div class="w-1/2 max-w-[24px] bg-primary-container/85 rounded-t group-hover:bg-primary-container transition-all" style="height: 68%;" title="25 Nov: Omzet Rp 3.100.000"></div>
+<!-- Beban (Rp 900k ~ 20%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t group-hover:bg-outline-variant transition-all" style="height: 20%;" title="25 Nov: Beban Rp 900.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-bold text-on-surface">25</span>
+<span class="block text-[10px] text-on-surface-variant">Sen</span>
+</div>
+</div>
+<!-- Day 7: 26 Nov (Hari Ini) -->
+<div class="flex-1 flex flex-col items-center gap-2 group cursor-pointer bg-primary-fixed/25 rounded-lg p-1">
+<div class="w-full flex items-end justify-center gap-1 sm:gap-1.5 h-44">
+<!-- Omzet (Rp 3.695k ~ 81%) -->
+<div class="w-1/2 max-w-[24px] bg-primary rounded-t shadow-sm" style="height: 81%;" title="26 Nov: Omzet Rp 3.695.000"></div>
+<!-- Beban (Rp 1.240k ~ 27%) -->
+<div class="w-1/2 max-w-[24px] bg-surface-variant rounded-t" style="height: 27%;" title="26 Nov: Beban Rp 1.240.000"></div>
+</div>
+<div class="text-center">
+<span class="block text-[11px] font-extrabold text-primary">26</span>
+<span class="block text-[10px] font-bold text-primary">Hari Ini</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Weekly Cash Flow Recap Strip -->
+<div class="pt-3 flex flex-wrap items-center justify-between gap-3 text-xs bg-surface-container p-3 rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary">query_stats</span>
+<span class="text-on-surface-variant">Total 7 Hari:</span>
+<span class="font-bold text-on-surface tabular-nums">Omzet Rp 24.895.000</span>
+<span class="text-on-surface-variant">/</span>
+<span class="font-bold text-on-surface tabular-nums">Beban Rp 8.040.000</span>
+</div>
+<div class="flex items-center gap-1 font-bold text-[#15803D] tabular-nums">
+<span>Surplus Bersih: +Rp 16.855.000</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Panel: Menu Terlaris & Kontribusi Omzet -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Header with Filters & Search -->
+<div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div>
+<h2 class="text-base font-headline font-bold text-on-surface">Menu Terlaris &amp; Kontribusi Omzet</h2>
+<p class="text-xs text-on-surface-variant">Peringkat menu dengan volume penjualan dan porsi omzet tertinggi hari ini</p>
+</div>
+<div class="flex items-center gap-2.5">
+<!-- Filter Category Chips -->
+<div class="flex items-center p-1 bg-surface-container rounded-lg">
+<button class="px-3 py-1 rounded-md text-xs font-bold bg-surface-container-lowest text-on-surface shadow-xs" type="button">
+            Semua
+          </button>
+<button class="px-3 py-1 rounded-md text-xs font-medium text-on-surface-variant hover:text-on-surface" type="button">
+            Makanan
+          </button>
+<button class="px-3 py-1 rounded-md text-xs font-medium text-on-surface-variant hover:text-on-surface" type="button">
+            Minuman
+          </button>
+</div>
+<button class="h-8 px-3 rounded-lg bg-surface-container text-xs font-medium text-on-surface-variant hover:text-on-surface flex items-center gap-1.5 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">filter_list</span>
+<span>Filter</span>
+</button>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs">
+<thead class="bg-surface-container text-on-surface-variant uppercase text-[10px] font-bold tracking-wider">
+<tr>
+<th class="py-3 px-6">Peringkat</th>
+<th class="py-3 px-6">Menu &amp; Kategori</th>
+<th class="py-3 px-6 text-right">Harga Satuan</th>
+<th class="py-3 px-6 text-right">Terjual (Qty)</th>
+<th class="py-3 px-6 text-right">Total Omzet</th>
+<th class="py-3 px-6 text-right">Kontribusi</th>
+<th class="py-3 px-6 text-center">Status Dapur</th>
+</tr>
+</thead>
+<tbody class="text-on-surface divide-y divide-surface-container-highest/60">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container/40 transition-colors">
+<td class="py-3.5 px-6 font-mono font-bold text-primary">#01</td>
+<td class="py-3.5 px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary font-bold">
+<span class="material-symbols-outlined text-[18px]">dinner_dining</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Nasi Goreng Spesial</p>
+<p class="text-[11px] text-on-surface-variant">Makanan Utama</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-right font-mono tabular-nums">Rp 25.000</td>
+<td class="py-3.5 px-6 text-right font-bold tabular-nums">48 porsi</td>
+<td class="py-3.5 px-6 text-right font-mono font-bold tabular-nums">Rp 1.200.000</td>
+<td class="py-3.5 px-6 text-right">
+<div class="flex items-center justify-end gap-2">
+<span class="font-bold tabular-nums">32,5%</span>
+<div class="w-14 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 32.5%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+                Stok Aman
+              </span>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container/40 transition-colors">
+<td class="py-3.5 px-6 font-mono font-bold text-primary">#02</td>
+<td class="py-3.5 px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary font-bold">
+<span class="material-symbols-outlined text-[18px]">kebab_dining</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Ayam Bakar Madu</p>
+<p class="text-[11px] text-on-surface-variant">Makanan Utama</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-right font-mono tabular-nums">Rp 28.000</td>
+<td class="py-3.5 px-6 text-right font-bold tabular-nums">34 porsi</td>
+<td class="py-3.5 px-6 text-right font-mono font-bold tabular-nums">Rp 952.000</td>
+<td class="py-3.5 px-6 text-right">
+<div class="flex items-center justify-end gap-2">
+<span class="font-bold tabular-nums">25,8%</span>
+<div class="w-14 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 25.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E]">
+                Sisa 6 Porsi
+              </span>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container/40 transition-colors">
+<td class="py-3.5 px-6 font-mono font-bold text-on-surface-variant">#03</td>
+<td class="py-3.5 px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]">ramen_dining</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Soto Ayam Lamongan</p>
+<p class="text-[11px] text-on-surface-variant">Kuah Tradisional</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-right font-mono tabular-nums">Rp 22.000</td>
+<td class="py-3.5 px-6 text-right font-bold tabular-nums">29 porsi</td>
+<td class="py-3.5 px-6 text-right font-mono font-bold tabular-nums">Rp 638.000</td>
+<td class="py-3.5 px-6 text-right">
+<div class="flex items-center justify-end gap-2">
+<span class="font-bold tabular-nums">17,3%</span>
+<div class="w-14 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 17.3%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+                Stok Aman
+              </span>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container/40 transition-colors">
+<td class="py-3.5 px-6 font-mono font-bold text-on-surface-variant">#04</td>
+<td class="py-3.5 px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-tertiary">
+<span class="material-symbols-outlined text-[18px]">local_cafe</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Es Teh Manis</p>
+<p class="text-[11px] text-on-surface-variant">Minuman Dingin</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-right font-mono tabular-nums">Rp 6.000</td>
+<td class="py-3.5 px-6 text-right font-bold tabular-nums">65 gelas</td>
+<td class="py-3.5 px-6 text-right font-mono font-bold tabular-nums">Rp 390.000</td>
+<td class="py-3.5 px-6 text-right">
+<div class="flex items-center justify-end gap-2">
+<span class="font-bold tabular-nums">10,6%</span>
+<div class="w-14 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 10.6%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
+                Stok Aman
+              </span>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container/40 transition-colors">
+<td class="py-3.5 px-6 font-mono font-bold text-on-surface-variant">#05</td>
+<td class="py-3.5 px-6">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[18px]">local_bar</span>
+</div>
+<div>
+<p class="font-bold text-on-surface">Es Jeruk Peras</p>
+<p class="text-[11px] text-on-surface-variant">Minuman Segar</p>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-right font-mono tabular-nums">Rp 8.000</td>
+<td class="py-3.5 px-6 text-right font-bold tabular-nums">22 gelas</td>
+<td class="py-3.5 px-6 text-right font-mono font-bold tabular-nums">Rp 176.000</td>
+<td class="py-3.5 px-6 text-right">
+<div class="flex items-center justify-end gap-2">
+<span class="font-bold tabular-nums">4,8%</span>
+<div class="w-14 bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 4.8%"></div>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-6 text-center">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEE2E2] text-[#991B1B]">
+                1x Refund (Asam)
+              </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer / Summary -->
+<div class="p-4 bg-surface-container flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px] text-primary">inventory_2</span>
+<span>Total Terjual: <strong class="text-on-surface">198 item</strong> pada 82 struk transaksi</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-on-surface-variant">5 Menu di atas menguasai <strong>91%</strong> omzet restoran.</span>
+<button class="text-xs font-bold text-primary hover:underline" type="button">
+          Lihat Semua 24 Menu →
+        </button>
+</div>
+</div>
+</div>
+</div></main></div></body></html>

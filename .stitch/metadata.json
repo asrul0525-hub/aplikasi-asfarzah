@@ -1,0 +1,89 @@
+{
+    "projectId":  "531295443824048656",
+    "projectTitle":  "Aplikasi Asfarzah — QR Ordering, Kasir \u0026 Pembukuan",
+    "designSystemId":  "assets/2209859728832301479",
+    "designSystemName":  "Aplikasi Asfarzah — Warm Culinary",
+    "designMdPath":  ".stitch/DESIGN.md",
+    "screens":  [
+                    {
+                        "id":  "6d722f46e47847cf9c779d3a8ad98684",
+                        "slug":  "c1-katalog-menu",
+                        "title":  "Menu Katalog - Meja 04",
+                        "deviceType":  "MOBILE",
+                        "htmlFileId":  "f3736a15f0b74c1d8a395f13c7c33ab7",
+                        "htmlPath":  ".stitch/designs/c1-katalog-menu.html"
+                    },
+                    {
+                        "id":  "255c369a1dad4642bfeff872dde3eeb4",
+                        "slug":  "c2-checkout-pembayaran",
+                        "title":  "Checkout \u0026 QRIS Meja 04",
+                        "deviceType":  "MOBILE",
+                        "htmlFileId":  "52bf6f22a63d497c9db5ee2ce2f2397c",
+                        "htmlPath":  ".stitch/designs/c2-checkout-pembayaran.html"
+                    },
+                    {
+                        "id":  "c7256d77ace6448e80dab40ff3752eb5",
+                        "slug":  "c3-status-antrian",
+                        "title":  "Live Order Tracker #014 - Meja 04",
+                        "deviceType":  "MOBILE",
+                        "htmlFileId":  "9ce2ae00c1014d908260e968305ca2a3",
+                        "htmlPath":  ".stitch/designs/c3-status-antrian.html"
+                    },
+                    {
+                        "id":  "f38c64a5cfe1480b80e48d35b7fb231b",
+                        "slug":  "k1-antrian-kasir",
+                        "title":  "Kasir Asfarzah - Operasional Tablet",
+                        "deviceType":  "TABLET",
+                        "htmlFileId":  "627c17a057a34fd48d383b3f7bc4fc52",
+                        "htmlPath":  ".stitch/designs/k1-antrian-kasir.html"
+                    },
+                    {
+                        "id":  "84c9028d9933426fbb46c6b3adbbf972",
+                        "slug":  "k2-tunai-pesanan-manual",
+                        "title":  "Kasir Asfarzah - Menunggu Tunai \u0026 Pesanan Manual",
+                        "deviceType":  "TABLET",
+                        "htmlFileId":  "4bd0aa6da32842a587d0f4280088a23d",
+                        "htmlPath":  ".stitch/designs/k2-tunai-pesanan-manual.html"
+                    },
+                    {
+                        "id":  "3f023f9dd0ce4dd18d5c30bec2538baf",
+                        "slug":  "k3-pembatalan-refund",
+                        "title":  "Batalkan / Refund Pesanan #014 (Meja 04) - Kasir Tablet",
+                        "deviceType":  "TABLET",
+                        "htmlFileId":  "82f070ee8389495f83107f3b8022f567",
+                        "htmlPath":  ".stitch/designs/k3-pembatalan-refund.html"
+                    },
+                    {
+                        "id":  "55203a3b84fa40ed9dac5b43a673876b",
+                        "slug":  "k4-kas-keluar-tutup-kasir",
+                        "title":  "Kas Keluar Laci \u0026 Tutup Kasir Harian - Warung Asfarzah",
+                        "deviceType":  "TABLET",
+                        "htmlFileId":  "f14d6388f59640aea25285c2f49599a9",
+                        "htmlPath":  ".stitch/designs/k4-kas-keluar-tutup-kasir.html"
+                    },
+                    {
+                        "id":  "56a91c12a3534fdabcff288174c24baf",
+                        "slug":  "o1-dashboard-owner",
+                        "title":  "Dashboard Pembukuan \u0026 Arus Kas - Warung Asfarzah",
+                        "deviceType":  "DESKTOP",
+                        "htmlFileId":  "755f447486304f198eb193e79a1ae73e",
+                        "htmlPath":  ".stitch/designs/o1-dashboard-owner.html"
+                    },
+                    {
+                        "id":  "e4ec46f677a340c999fb6879dd3a9bd0",
+                        "slug":  "o2-pengeluaran-refund-owner",
+                        "title":  "Operasional Finansial \u0026 Refund Owner - Warung Asfarzah",
+                        "deviceType":  "DESKTOP",
+                        "htmlFileId":  "fc02301904e9473b85a50652fba0146a",
+                        "htmlPath":  ".stitch/designs/o2-pengeluaran-refund-owner.html"
+                    },
+                    {
+                        "id":  "bed18673870944a397237a3f92af0df5",
+                        "slug":  "o3-master-qr-audit",
+                        "title":  "Manajemen Menu, QR Code \u0026 Log Audit - Warung Asfarzah",
+                        "deviceType":  "DESKTOP",
+                        "htmlFileId":  "8c2e8bff984246aa8b27693871d73e4a",
+                        "htmlPath":  ".stitch/designs/o3-master-qr-audit.html"
+                    }
+                ]
+}

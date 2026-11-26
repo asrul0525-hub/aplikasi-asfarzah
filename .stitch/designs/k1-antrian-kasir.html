@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kasir Asfarzah - Pusat Operasional Tablet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#FDF4EF',
+              100: '#FBE8DD',
+              200: '#F5CEB9',
+              500: '#D95325',
+              600: '#BA421D',
+              700: '#943214',
+              900: '#521908',
+            },
+            surface: {
+              canvas: '#F6F3EE',
+              card: '#FFFFFF',
+              muted: '#ECE7E1',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F3EE;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Touch scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #EFEAE4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5CCC1;
+      border-radius: 9999px;
+    }
+    @keyframes pulse-subtle {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.82; }
+    }
+    .pulse-danger {
+      animation: pulse-subtle 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col text-slate-800 antialiased">
+
+  <!-- TOP OPERATIONS HEADER -->
+  <header class="bg-white border-b border-stone-200 px-5 py-3 flex items-center justify-between shadow-sm shrink-0">
+    <div class="flex items-center gap-4">
+      <!-- Brand Logo / Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white font-bold text-xl shadow-md shadow-brand-600/20">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-extrabold tracking-tight text-stone-900 leading-none">Kasir Asfarzah</h1>
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              POS ONLINE
+            </span>
+          </div>
+          <p class="text-xs text-stone-500 mt-0.5">Operasional Meja & Dapur Live • Versi Tablet 2.4</p>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-8 w-px bg-stone-200 mx-1"></div>
+
+      <!-- Active Duty Cashier Badge Widget -->
+      <div class="flex items-center bg-stone-100 hover:bg-stone-200/70 border border-stone-200 rounded-xl p-1.5 pl-3 transition-colors">
+        <div class="flex items-center gap-2.5 mr-2">
+          <div class="w-7 h-7 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center border border-brand-200">
+            R
+          </div>
+          <div class="text-left">
+            <div class="text-[10px] uppercase font-bold tracking-wider text-stone-400 leading-tight">Kasir Jaga</div>
+            <div class="text-sm font-bold text-stone-800 leading-tight">Rina Oktaviani</div>
+          </div>
+        </div>
+        <button type="button" class="px-2.5 py-1 text-xs font-semibold bg-white text-stone-700 border border-stone-300 rounded-lg hover:border-brand-500 hover:text-brand-600 active:scale-95 transition-all shadow-sm">
+          Ganti Nama
+        </button>
+      </div>
+
+      <!-- Audio Alert Status Toggle -->
+      <button type="button" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 active:scale-95 transition">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
+        </span>
+        <svg class="w-4 h-4 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        </svg>
+        <span>Suara Aktif</span>
+      </button>
+    </div>
+
+    <!-- Toolbar Action Buttons -->
+    <div class="flex items-center gap-2.5">
+      <button type="button" class="h-11 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm flex items-center gap-2 shadow-sm shadow-brand-600/30 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+        </svg>
+        <span>+ Pesanan Manual</span>
+      </button>
+
+      <button type="button" class="h-11 px-3.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-semibold text-sm flex items-center gap-2 active:scale-95 transition">
+        <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span>Kas Keluar Laci</span>
+      </button>
+
+      <button type="button" class="h-11 px-3.5 rounded-xl bg-white hover:bg-stone-50 border border-stone-300 text-stone-700 font-semibold text-sm flex items-center gap-2 active:scale-95 transition">
+        <svg class="w-4 h-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+        </svg>
+        <span>Menu Habis</span>
+      </button>
+
+      <button type="button" class="h-11 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm flex items-center gap-2 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+        </svg>
+        <span>Tutup Kasir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SUB-TABS STATUS BAR -->
+  <div class="bg-stone-100/90 border-b border-stone-200 px-6 py-2.5 flex items-center justify-between shrink-0">
+    <div class="flex items-center gap-2">
+      <!-- Active Tab -->
+      <button type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-brand-600 font-extrabold text-sm shadow-sm border border-stone-200/80">
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>
+        <span>Antrian Aktif</span>
+        <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-700 ml-1">5</span>
+      </button>
+
+      <!-- Inactive Tab: Menunggu Tunai -->
+      <button type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl text-stone-600 font-bold text-sm hover:bg-stone-200/60 active:scale-95 transition">
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        <span>Menunggu Tunai</span>
+        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-700 ml-1">2</span>
+      </button>
+
+      <!-- Inactive Tab: Selesai Hari Ini -->
+      <button type="button" class="flex items-center gap-2 px-4 py-2 rounded-xl text-stone-600 font-bold text-sm hover:bg-stone-200/60 active:scale-95 transition">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Selesai Hari Ini</span>
+        <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-200 text-stone-700 ml-1">28</span>
+      </button>
+    </div>
+
+    <!-- Quick Operational Stats -->
+    <div class="flex items-center gap-4 text-xs font-medium text-stone-500">
+      <div class="flex items-center gap-1.5">
+        <span class="text-stone-400">Printer Dapur:</span>
+        <span class="inline-flex items-center gap-1 text-emerald-600 font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> RawBT Terhubung
+        </span>
+      </div>
+      <div class="h-3 w-px bg-stone-300"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-stone-400">Total Omset Sesi:</span>
+        <span class="font-bold text-stone-800 font-mono">Rp 1.482.000</span>
+      </div>
+      <div class="h-3 w-px bg-stone-300"></div>
+      <div class="font-mono text-stone-600 font-semibold">12:38 WIB</div>
+    </div>
+  </div>
+
+  <!-- MAIN TWO-COLUMN ACTIVE QUEUE WORKSPACE -->
+  <main class="flex-1 grid grid-cols-2 gap-5 p-5 overflow-hidden">
+
+    <!-- LEFT COLUMN: SIAP CETAK KE DAPUR (DIBAYAR) -->
+    <section class="flex flex-col bg-stone-100/60 rounded-2xl border border-stone-200 overflow-hidden">
+      <!-- Column Header -->
+      <div class="px-4 py-3 bg-white border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-3 h-3 rounded-full bg-blue-600 ring-4 ring-blue-100"></div>
+          <div>
+            <h2 class="text-base font-extrabold text-stone-900 tracking-tight flex items-center gap-2">
+              Siap Cetak ke Dapur
+              <span class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-mono font-bold border border-blue-200">DIBAYAR</span>
+            </h2>
+            <p class="text-xs text-stone-500">Pesanan masuk yang telah lunas dan siap diproses koki</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+          2 Antrian
+        </span>
+      </div>
+
+      <!-- Scrollable Cards Container (Oldest first) -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+
+        <!-- CARD #016 (Oldest in this column) -->
+        <article class="bg-white rounded-2xl border-2 border-blue-200 p-4 shadow-sm hover:shadow-md transition">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between pb-3 border-b border-stone-100">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-3xl font-extrabold text-brand-600 tracking-tight">#016</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-stone-900 text-white tracking-wide">
+                    MEJA 02
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    QRIS Midtrans
+                  </span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-1 flex items-center gap-1">
+                  <span>Dine-in</span> • <span>2 Menu</span> • <span class="font-mono font-bold text-stone-700">Rp 34.000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Elapsed Timer -->
+            <div class="text-right">
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-bold font-mono border border-blue-200">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                01 mnt
+              </div>
+              <div class="text-[10px] text-stone-400 mt-1">12:37 WIB</div>
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div class="py-3 space-y-2">
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">1x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Ayam Bakar Madu</span>
+                  <div class="text-xs font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded mt-0.5 inline-block border border-amber-200">
+                    Catatan: sambal pisah
+                  </div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">28.000</span>
+            </div>
+
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">1x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Es Teh Manis</span>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">6.000</span>
+            </div>
+          </div>
+
+          <!-- Full Width Primary Action CTA -->
+          <button type="button" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 active:scale-[0.99] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Cetak ke Dapur (RawBT)</span>
+          </button>
+        </article>
+
+        <!-- CARD #017 -->
+        <article class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm hover:shadow-md transition">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between pb-3 border-b border-stone-100">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-3xl font-extrabold text-brand-600 tracking-tight">#017</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-600 text-white tracking-wide">
+                    BUNGKUS / TAKEAWAY
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                    </svg>
+                    Tunai (Lunas Kasir)
+                  </span>
+                </div>
+                <div class="text-[11px] text-stone-600 mt-1 flex items-center gap-1">
+                  <span>Nama Pelanggan: <strong class="text-stone-900">Siti</strong></span> • <span>2 Menu</span> • <span class="font-mono font-bold text-stone-700">Rp 44.000</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Elapsed Timer -->
+            <div class="text-right">
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 text-xs font-bold font-mono border border-blue-200">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                03 mnt
+              </div>
+              <div class="text-[10px] text-stone-400 mt-1">12:35 WIB</div>
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div class="py-3 space-y-2">
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">2x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Soto Ayam Lamongan</span>
+                  <div class="text-[11px] text-stone-500">Bungkus kuah dipisah</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">44.000</span>
+            </div>
+          </div>
+
+          <!-- Full Width Primary Action CTA -->
+          <button type="button" class="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-600/20 active:scale-[0.99] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Cetak ke Dapur (RawBT)</span>
+          </button>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: SEDANG DIPROSES / ANTAR (DICETAK_DAPUR) -->
+    <section class="flex flex-col bg-stone-100/60 rounded-2xl border border-stone-200 overflow-hidden">
+      <!-- Column Header -->
+      <div class="px-4 py-3 bg-white border-b border-stone-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-100"></div>
+          <div>
+            <h2 class="text-base font-extrabold text-stone-900 tracking-tight flex items-center gap-2">
+              Sedang Diproses / Antar
+              <span class="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-mono font-bold border border-amber-200">DICETAK_DAPUR</span>
+            </h2>
+            <p class="text-xs text-stone-500">Koki sedang memasak & siap disajikan ke meja pelanggan</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+          3 Antrian Aktif
+        </span>
+      </div>
+
+      <!-- Scrollable Cards Container (Oldest first) -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+
+        <!-- CARD #012 (CRITICAL OVERDUE STATE) -->
+        <article class="bg-red-50/40 rounded-2xl border-2 border-red-400 p-4 shadow-sm relative overflow-hidden pulse-danger">
+          <!-- Critical Banner Highlight -->
+          <div class="mb-3 px-3 py-2 bg-red-600 text-white rounded-xl flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2 text-xs font-extrabold">
+              <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+              </svg>
+              <span>PERHATIAN: Pelanggan lapor belum datang via Live Tracker!</span>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-white text-red-700 text-[10px] font-black uppercase tracking-wider">Prioritas Dapur</span>
+          </div>
+
+          <!-- Header -->
+          <div class="flex items-start justify-between pb-3 border-b border-red-200">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-3xl font-black text-red-600 tracking-tight">#012</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-stone-900 text-white tracking-wide">
+                    MEJA 01
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                    Sedang Dimasak Koki
+                  </span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-1">Dicetak pukul 12:12 WIB • Midtrans Lunas</div>
+              </div>
+            </div>
+
+            <!-- Overdue Timer Pill -->
+            <div class="text-right">
+              <div class="inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-black font-mono shadow-sm">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                26 mnt (Telat)
+              </div>
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div class="py-3 space-y-2">
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-red-600 bg-red-100 px-1.5 py-0.5 rounded text-xs">2x</span>
+                <div>
+                  <span class="font-bold text-stone-900">Nasi Goreng Spesial</span>
+                  <div class="text-xs text-stone-500">Standar pedas sedang</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-semibold text-stone-700">Rp 50.000</span>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="pt-2 space-y-2">
+            <!-- Large Confirmation CTA -->
+            <button type="button" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-[0.99] transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Sudah Diantar ke Meja 01</span>
+            </button>
+
+            <!-- Secondary Actions Row -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="py-2 px-2 text-xs font-bold text-stone-700 bg-white border border-stone-300 rounded-lg hover:bg-stone-50 flex items-center justify-center gap-1 active:scale-95 transition">
+                <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                </svg>
+                <span>Cetak Ulang</span>
+              </button>
+
+              <button type="button" class="py-2 px-2 text-xs font-bold text-stone-700 bg-white border border-stone-300 rounded-lg hover:bg-stone-50 flex items-center justify-center gap-1 active:scale-95 transition">
+                <svg class="w-3.5 h-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Struk Kasir</span>
+              </button>
+
+              <button type="button" class="py-2 px-2 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 flex items-center justify-center gap-1 active:scale-95 transition">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>Batal / Refund</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD #014 (WARNING STATE - MATCHING SCREEN_2) -->
+        <article class="bg-white rounded-2xl border-2 border-amber-300 p-4 shadow-sm hover:shadow-md transition">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between pb-3 border-b border-stone-100">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-3xl font-extrabold text-brand-600 tracking-tight">#014</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-stone-900 text-white tracking-wide">
+                    MEJA 04
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                    Sedang Dimasak
+                  </span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-1">Dicetak 12:14 WIB • QRIS Midtrans</div>
+              </div>
+            </div>
+
+            <!-- Warning Timer Pill -->
+            <div class="text-right">
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold font-mono border border-amber-300">
+                <svg class="w-3.5 h-3.5 text-amber-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                17 mnt
+              </div>
+              <div class="text-[10px] text-amber-700 font-semibold mt-1">Estimasi 2 mnt lagi</div>
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div class="py-3 space-y-2">
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">2x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Nasi Goreng Spesial</span>
+                  <div class="text-xs font-semibold text-stone-600 bg-stone-100 px-2 py-0.5 rounded mt-0.5 inline-block">
+                    Catatan: tidak pedas
+                  </div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">50.000</span>
+            </div>
+
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">1x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Es Teh Manis</span>
+                  <div class="text-[11px] text-stone-500">Catatan: es sedikit</div>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">6.000</span>
+            </div>
+          </div>
+
+          <!-- CTAs -->
+          <div class="pt-2 space-y-2">
+            <button type="button" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-[0.99] transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Sudah Diantar ke Meja 04</span>
+            </button>
+
+            <div class="flex items-center justify-between text-xs pt-1 px-1">
+              <button type="button" class="text-stone-500 hover:text-stone-800 font-semibold flex items-center gap-1">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Cetak Struk Pelanggan
+              </button>
+              <button type="button" class="text-stone-500 hover:text-stone-800 font-semibold">
+                Rincian Pesanan
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD #015 (NORMAL STATE) -->
+        <article class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm hover:shadow-md transition">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between pb-3 border-b border-stone-100">
+            <div class="flex items-center gap-3">
+              <span class="font-mono text-3xl font-extrabold text-brand-600 tracking-tight">#015</span>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-black bg-amber-600 text-white tracking-wide">
+                    BUNGKUS
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-stone-100 text-stone-700">
+                    Proses Memasak
+                  </span>
+                </div>
+                <div class="text-[11px] text-stone-500 mt-1">Dicetak 12:30 WIB • Antrian Cepat</div>
+              </div>
+            </div>
+
+            <!-- Normal Timer Pill -->
+            <div class="text-right">
+              <div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-100 text-stone-700 text-xs font-bold font-mono">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                08 mnt
+              </div>
+              <div class="text-[10px] text-stone-400 mt-1">Normal</div>
+            </div>
+          </div>
+
+          <!-- Items List -->
+          <div class="py-3 space-y-2">
+            <div class="flex items-start justify-between text-sm">
+              <div class="flex items-start gap-2">
+                <span class="font-mono font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded text-xs">1x</span>
+                <div>
+                  <span class="font-bold text-stone-800">Ayam Bakar Madu</span>
+                </div>
+              </div>
+              <span class="font-mono text-xs font-medium text-stone-500">28.000</span>
+            </div>
+          </div>
+
+          <!-- Primary Confirmation Action -->
+          <button type="button" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 active:scale-[0.99] transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+            </svg>
+            <span>Sudah Diantar / Siap Ambil</span>
+          </button>
+        </article>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- QUICK ACTION FOOTER BAR (TABLET FAST KEYS) -->
+  <footer class="bg-white border-t border-stone-200 px-6 py-2.5 flex items-center justify-between text-xs text-stone-500 shrink-0">
+    <div class="flex items-center gap-4">
+      <span class="flex items-center gap-1.5 font-medium">
+        <kbd class="px-2 py-0.5 bg-stone-100 border border-stone-300 rounded font-mono font-bold text-stone-700">F1</kbd> Cari Pesanan
+      </span>
+      <span class="flex items-center gap-1.5 font-medium">
+        <kbd class="px-2 py-0.5 bg-stone-100 border border-stone-300 rounded font-mono font-bold text-stone-700">F2</kbd> Refresh Dapur
+      </span>
+      <span class="flex items-center gap-1.5 font-medium">
+        <kbd class="px-2 py-0.5 bg-stone-100 border border-stone-300 rounded font-mono font-bold text-stone-700">F9</kbd> Buka Laci Kas
+      </span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-1 text-stone-600 font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Sinkronisasi POS Real-time
+      </span>
+      <span class="text-stone-300">|</span>
+      <span class="font-mono text-stone-600 font-bold">Warung Asfarzah POS v2.4</span>
+    </div>
+  </footer>
+
+</body>
+</html>

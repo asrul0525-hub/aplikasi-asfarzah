@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+
+<html lang="id"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#FAF7F2;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      "colors": {
+        "primary-fixed": "#ffdbd1",
+        "on-secondary-fixed": "#2f1500",
+        "tertiary-fixed": "#cfe5ff",
+        "on-primary-container": "#ffe6e0",
+        "inverse-primary": "#ffb5a0",
+        "primary-fixed-dim": "#ffb5a0",
+        "on-error": "#ffffff",
+        "on-tertiary": "#ffffff",
+        "surface-container-lowest": "#ffffff",
+        "error-container": "#ffdad6",
+        "on-secondary-container": "#663500",
+        "on-primary-fixed-variant": "#862200",
+        "primary-container": "#ba421d",
+        "on-secondary": "#ffffff",
+        "surface": "#fcf9f4",
+        "on-surface-variant": "#58413b",
+        "surface-container-high": "#ebe8e3",
+        "secondary-container": "#fe932c",
+        "secondary-fixed-dim": "#ffb77d",
+        "on-primary-fixed": "#3b0900",
+        "on-secondary-fixed-variant": "#6e3900",
+        "inverse-on-surface": "#f3f0eb",
+        "on-tertiary-container": "#e0edff",
+        "on-tertiary-fixed-variant": "#004a78",
+        "surface-container": "#f0ede9",
+        "background": "#fcf9f4",
+        "outline-variant": "#e0bfb7",
+        "surface-container-highest": "#e5e2dd",
+        "surface-bright": "#fcf9f4",
+        "on-tertiary-fixed": "#001d33",
+        "on-background": "#1c1c19",
+        "on-surface": "#1c1c19",
+        "tertiary-container": "#006fb0",
+        "outline": "#8c716a",
+        "surface-variant": "#e5e2dd",
+        "error": "#ba1a1a",
+        "primary": "#992a04",
+        "on-primary": "#ffffff",
+        "secondary": "#904d00",
+        "tertiary": "#00568a",
+        "surface-dim": "#dcdad5",
+        "tertiary-fixed-dim": "#99cbff",
+        "inverse-surface": "#31302d",
+        "surface-tint": "#aa3712",
+        "surface-container-low": "#f6f3ee",
+        "on-error-container": "#93000a",
+        "secondary-fixed": "#ffdcc3"
+      },
+      "borderRadius": {
+        "DEFAULT": "0.25rem",
+        "lg": "0.5rem",
+        "xl": "0.75rem",
+        "full": "9999px"
+      },
+      "spacing": {},
+      "fontFamily": {
+        "headline": ["Plus Jakarta Sans"],
+        "display": ["Plus Jakarta Sans"],
+        "body": ["Plus Jakarta Sans"],
+        "label": ["Plus Jakarta Sans"]
+      },
+      "fontSize": {}
+    },
+  }
+}</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body text-on-surface flex flex-col min-h-screen antialiased selection:bg-primary-fixed selection:text-on-primary-fixed"><header class="fixed top-0 w-full z-50 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe"><div class="h-16 px-4 flex items-center justify-between"><div class="flex items-center gap-3 min-w-0"><div class="w-9 h-9 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">restaurant</span></div><div class="flex flex-col min-w-0 leading-tight"><div class="flex items-center gap-2"><span class="font-headline font-bold text-sm tracking-tight text-on-surface truncate">Warung Asfarzah</span><span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold shrink-0"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>LIVE</span></div><div class="flex items-center gap-1.5 mt-0.5"><span class="font-['JetBrains_Mono'] text-[11px] font-medium text-on-surface-variant tracking-normal">ORD-2611-014</span><span class="text-[10px] text-outline">•</span><span class="text-[11px] text-secondary font-medium">Meja 04</span></div></div></div><div class="flex items-center gap-1 shrink-0"><button class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" title="Segarkan Status" type="button"><span class="material-symbols-outlined text-[20px]">refresh</span></button><button class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95" title="Hubungi Kasir/Pelayan" type="button"><span class="material-symbols-outlined text-[20px]">support_agent</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-1"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-4 space-y-4">
+<!-- Sub-header Meta Bar -->
+<div class="flex items-center justify-between bg-surface-container-low px-3 py-2.5 rounded-xl shadow-sm">
+<div class="flex items-center gap-2 min-w-0">
+<span class="text-[11px] font-medium text-on-surface-variant shrink-0">Kode Pesanan</span>
+<button class="inline-flex items-center gap-1.5 px-2 py-1 rounded bg-surface-container-high text-on-surface active:scale-95 transition-all text-xs font-['JetBrains_Mono'] font-bold" id="copy-btn" onclick="navigator.clipboard.writeText('ORD-2611-014'); const el = document.getElementById('copy-toast'); el.classList.remove('opacity-0'); setTimeout(() =&gt; el.classList.add('opacity-0'), 2000);" type="button">
+<span>ORD-2611-014</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+</div>
+<div class="flex items-center gap-1.5 bg-emerald-50 px-2 py-1 rounded-full shrink-0">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+</span>
+<span class="text-[10px] font-semibold text-emerald-800 tracking-tight">Live tracker</span>
+</div>
+</div>
+<div class="transition-opacity duration-300 opacity-0 pointer-events-none text-center -mt-2" id="copy-toast">
+<span class="inline-block bg-inverse-surface text-inverse-on-surface text-[11px] font-medium px-3 py-1 rounded-full shadow">Kode disalin ke clipboard</span>
+</div>
+<!-- Hero Queue Card -->
+<div class="relative bg-surface-container-lowest rounded-xl p-5 shadow-sm overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-primary-fixed/20 pointer-events-none"></div>
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-[11px] font-label font-bold tracking-widest text-on-surface-variant uppercase">Nomor Antrean</span>
+<span class="font-['JetBrains_Mono'] font-bold text-5xl tracking-tight text-primary-container tabular-nums mt-0.5">#014</span>
+</div>
+<div class="flex flex-col items-end gap-2">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-xs font-bold tracking-wide">
+<span class="material-symbols-outlined text-[16px]">table_restaurant</span>
+          MEJA 04
+        </span>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 text-[11px] font-semibold">
+<span class="material-symbols-outlined text-[15px] text-amber-700 animate-spin" style="animation-duration: 3s;">skillet</span>
+          Sedang Diproses Dapur
+        </span>
+</div>
+</div>
+<!-- Elapsed Wait Time Highlight (16 mins: Yellow state >= 15 min) -->
+<div class="mt-4 flex items-center justify-between bg-amber-100/70 p-3 rounded-xl">
+<div class="flex items-center gap-2 text-amber-950 font-medium text-xs">
+<span class="material-symbols-outlined text-[18px] text-amber-800">pace</span>
+<span>Menunggu <strong class="tabular-nums font-bold">16 menit</strong></span>
+</div>
+<span class="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded-full">Diprioritaskan</span>
+</div>
+<!-- Payment info badge -->
+<div class="mt-3 pt-3 flex items-center justify-between text-xs text-on-surface-variant bg-surface-container-low px-3 py-2 rounded-lg">
+<div class="flex items-center gap-1.5 text-emerald-800 font-semibold text-[11px]">
+<span class="material-symbols-outlined text-[16px] text-emerald-700">check_circle</span>
+<span>Lunas · QRIS Midtrans</span>
+</div>
+<span class="text-[11px] font-['JetBrains_Mono'] text-on-surface-variant tabular-nums">12:14 WIB</span>
+</div>
+</div>
+<!-- 3-Step Order Progress Stepper -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="text-xs font-bold text-on-surface mb-3 flex items-center justify-between">
+<span>Status Pengerjaan</span>
+<span class="text-[11px] text-primary-container font-semibold">Estimasi 5-8 mnt lagi</span>
+</div>
+<div class="relative flex flex-col space-y-4">
+<!-- Step 1: Done -->
+<div class="flex items-start gap-3">
+<div class="flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-emerald-600 text-on-error flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">check</span>
+</div>
+<div class="w-0.5 h-8 bg-emerald-600 my-0.5"></div>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-on-surface">Pesanan &amp; Pembayaran Diterima</span>
+<span class="text-[10px] font-['JetBrains_Mono'] text-on-surface-variant tabular-nums">12:14</span>
+</div>
+<p class="text-[11px] text-on-surface-variant mt-0.5">Kasir telah memvalidasi struk otomatis.</p>
+</div>
+</div>
+<!-- Step 2: In-Progress -->
+<div class="flex items-start gap-3">
+<div class="flex flex-col items-center">
+<div class="relative w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="animate-ping absolute inset-0 rounded-full bg-primary-container opacity-40"></span>
+<span class="material-symbols-outlined text-[16px] relative z-10">outdoor_grill</span>
+</div>
+<div class="w-0.5 h-8 bg-surface-container-highest my-0.5"></div>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-primary-container">Sedang Diproses Dapur</span>
+<span class="text-[10px] font-semibold px-1.5 py-0.2 bg-amber-100 text-amber-900 rounded">Sedang dimasak</span>
+</div>
+<p class="text-[11px] text-on-surface-variant mt-0.5">Koki sedang meracik hidangan utama Anda di wajan.</p>
+</div>
+</div>
+<!-- Step 3: Pending -->
+<div class="flex items-start gap-3">
+<div class="flex flex-col items-center">
+<div class="w-7 h-7 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[16px]">room_service</span>
+</div>
+</div>
+<div class="flex flex-col min-w-0 pt-0.5">
+<span class="text-xs font-bold text-on-surface-variant/80">Siap Diantar ke Meja 04</span>
+<p class="text-[11px] text-on-surface-variant/70 mt-0.5">Pelayan akan membawakan pesanan langsung.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Order Item Details Card -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm">
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2">
+<span class="text-xs font-bold text-on-surface">Rincian Menu</span>
+<span class="text-[10px] font-bold px-2 py-0.5 bg-surface-container-high text-on-surface-variant rounded-full">2 Item Aktif</span>
+</div>
+<span class="text-[11px] font-medium text-secondary">3 Total Item</span>
+</div>
+<!-- Active Items List -->
+<div class="flex flex-col space-y-3">
+<!-- Item 1 -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-['JetBrains_Mono'] text-xs font-bold text-primary-container">2x</span>
+<span class="text-xs font-bold text-on-surface truncate">Nasi Goreng Spesial</span>
+</div>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 text-[10px] bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[12px]">chat_bubble</span>
+              Catatan: tidak pedas
+            </span>
+</div>
+</div>
+<span class="font-['Plus_Jakarta_Sans'] font-bold text-xs tabular-nums text-on-surface shrink-0">Rp 50.000</span>
+</div>
+<!-- Item 2 -->
+<div class="flex items-start justify-between gap-3">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-['JetBrains_Mono'] text-xs font-bold text-primary-container">1x</span>
+<span class="text-xs font-bold text-on-surface truncate">Es Teh Manis</span>
+</div>
+<div class="mt-1">
+<span class="inline-flex items-center gap-1 text-[10px] bg-surface-container px-2 py-0.5 rounded text-on-surface-variant font-medium">
+<span class="material-symbols-outlined text-[12px]">chat_bubble</span>
+              Catatan: es sedikit
+            </span>
+</div>
+</div>
+<span class="font-['Plus_Jakarta_Sans'] font-bold text-xs tabular-nums text-on-surface shrink-0">Rp 6.000</span>
+</div>
+<!-- Cancelled Item (Struck-through) -->
+<div class="bg-red-50/70 p-2.5 rounded-lg flex flex-col gap-1.5">
+<div class="flex items-start justify-between gap-3 opacity-60">
+<div class="flex items-center gap-1.5 line-through text-xs font-medium text-red-950">
+<span class="font-['JetBrains_Mono'] text-xs font-bold">1x</span>
+<span>Es Jeruk Peras</span>
+</div>
+<span class="font-['Plus_Jakarta_Sans'] text-xs line-through tabular-nums text-red-950 font-medium shrink-0">Rp 8.000</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-red-700">cancel</span>
+<span class="text-[10px] font-bold text-red-700">Dibatalkan (Refund Tunai Rp 8.000 di Kasir)</span>
+</div>
+</div>
+</div>
+<!-- Summary Box -->
+<div class="mt-4 pt-3 bg-surface-container-low p-3 rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="text-xs font-semibold text-on-surface">Total Dibayar</span>
+<span class="font-['Plus_Jakarta_Sans'] font-bold text-base text-primary-container tabular-nums">Rp 56.000</span>
+</div>
+<div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+<span>Metode Pembayaran</span>
+<span class="font-medium text-emerald-800">QRIS Midtrans Lunas</span>
+</div>
+</div>
+</div>
+<!-- Customer Action / Delivery Feedback Section -->
+<div class="bg-surface-container-lowest rounded-xl p-4 shadow-sm flex flex-col space-y-3">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-on-primary-fixed-variant shrink-0">
+<span class="material-symbols-outlined text-[18px]">room_service</span>
+</div>
+<div class="flex flex-col min-w-0">
+<h2 class="text-xs font-bold text-on-surface">Bantu pantau pesanan Anda</h2>
+<span class="text-[11px] text-on-surface-variant truncate">Konfirmasi kedatangan pesanan di Meja 04</span>
+</div>
+</div>
+<div class="flex flex-col gap-2 pt-1">
+<!-- High Priority Alert Button (Active since >15 mins wait time) -->
+<button class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-headline font-bold text-xs tracking-tight shadow-sm active:scale-95 transition-all" id="btn-delayed" onclick="alert('Pemberitahuan telah dikirimkan ke printer &amp; layar kasir. Pelayan sedang menuju Meja 04 Anda.');" type="button">
+<span class="material-symbols-outlined text-[18px] animate-bounce">notifications_active</span>
+<span>Pesanan Belum Datang</span>
+</button>
+<!-- Order Received CTA -->
+<button class="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-headline font-bold text-xs tracking-tight active:scale-95 transition-all" id="btn-received" onclick="alert('Terima kasih! Selamat menikmati hidangan Warung Asfarzah.');" type="button">
+<span class="material-symbols-outlined text-[18px] text-emerald-700">check_circle</span>
+<span>Pesanan Sudah Diterima di Meja</span>
+</button>
+</div>
+<p class="text-[10px] text-on-surface-variant text-center leading-relaxed">
+      Tombol <span class="font-bold text-amber-900">"Pesanan Belum Datang"</span> membunyikan alarm antrean di layar kasir &amp; dapur untuk segera diprioritaskan.
+    </p>
+</div>
+<!-- Warm Culinary Footer Utility Note -->
+<div class="bg-surface-container-low px-4 py-3 rounded-xl flex items-center gap-3">
+<span class="material-symbols-outlined text-[20px] text-primary-container shrink-0">info</span>
+<p class="text-[11px] text-on-surface-variant leading-snug">
+      Butuh bantuan langsung atau tambah pesanan? Cukup lambaikan tangan ke pelayan terdekat atau kunjungi kasir meja utama.
+    </p>
+</div>
+</div>
+<script>
+  // Dynamic refresh animation feedback
+  setInterval(() => {
+    const pulseDot = document.querySelector('.animate-ping');
+    if (pulseDot) {
+      pulseDot.classList.toggle('opacity-75');
+    }
+  }, 4000);
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary font-bold"><div class="flex justify-around items-center h-16 px-2"><a aria-current="page" class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] py-1 transition-all active:scale-95 text-primary font-bold" data-path="live-order-tracker" href="#"><span class="material-symbols-outlined text-[22px]">timer</span><span class="text-[11px] font-label font-medium tracking-tight">Status</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] py-1 text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="order-items" href="#"><span class="material-symbols-outlined text-[22px]">receipt_long</span><span class="text-[11px] font-label font-medium tracking-tight">Pesanan</span></a><a class="flex flex-col items-center justify-center gap-1 min-w-[64px] min-h-[44px] py-1 text-on-surface-variant hover:text-on-surface transition-all active:scale-95" data-path="call-waiter" href="#"><span class="material-symbols-outlined text-[22px]">notifications_active</span><span class="text-[11px] font-label font-medium tracking-tight">Panggil</span></a></div></nav></body></html>
