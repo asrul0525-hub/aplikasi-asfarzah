@@ -12,10 +12,11 @@ import {
     QrCode,
     Search,
     ShoppingBag,
+    Trash2,
     UtensilsCrossed,
     X,
 } from 'lucide-react';
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { formatRupiah } from '../../lib/formatters';
 
 export default function Menu({ store = {}, table = {}, categories = [], menuItems = [] }) {
@@ -41,6 +42,20 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
         menuItems.forEach((item) => map.set(item.id, item));
         return map;
     }, [menuItems]);
+
+    useEffect(() => {
+        setCart((prev) => {
+            const validEntries = Object.entries(prev).filter(
+                ([idKey, entry]) => menuMap.has(Number(idKey)) && entry && entry.quantity > 0
+            );
+
+            if (validEntries.length === Object.keys(prev).length) {
+                return prev;
+            }
+
+            return Object.fromEntries(validEntries);
+        });
+    }, [menuMap]);
 
     const filteredItems = useMemo(() => {
         const needle = searchQuery.trim().toLowerCase();
@@ -77,10 +92,16 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                     quantity: entry.quantity,
                     notes: entry.notes || '',
                     subtotal: item.harga * entry.quantity,
+                    soldOut: !item.is_available,
                 };
             })
             .filter(Boolean);
     }, [cart, menuMap]);
+
+    const hasSoldOutInCart = useMemo(
+        () => cartLines.some((line) => line.soldOut),
+        [cartLines]
+    );
 
     const totalItems = useMemo(
         () => cartLines.reduce((sum, line) => sum + line.quantity, 0),
@@ -96,8 +117,20 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
         return Object.values(errors).filter((msg) => typeof msg === 'string' && msg.trim() !== '');
     }, [errors]);
 
+    function removeFromCart(itemId) {
+        setCart((prev) => {
+            if (!Object.prototype.hasOwnProperty.call(prev, itemId)) {
+                return prev;
+            }
+
+            const next = { ...prev };
+            delete next[itemId];
+            return next;
+        });
+    }
+
     function updateQuantity(item, delta) {
-        if (!item.is_available) {
+        if (!item.is_available && delta > 0) {
             return;
         }
 
@@ -147,7 +180,7 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
 
     function handleCheckoutSubmit(event) {
         event.preventDefault();
-        if (submitting || cartLines.length === 0) {
+        if (submitting || cartLines.length === 0 || hasSoldOutInCart) {
             return;
         }
 
@@ -400,13 +433,25 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                                     </span>
 
                                                     {soldOut ? (
-                                                        <button
-                                                            type="button"
-                                                            disabled
-                                                            className="min-h-11 px-3.5 rounded-lg bg-surface-subtle text-ink-muted text-xs font-semibold opacity-60 cursor-not-allowed"
-                                                        >
-                                                            Stok Habis
-                                                        </button>
+                                                        qty > 0 ? (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeFromCart(item.id)}
+                                                                aria-label={`Hapus ${item.name} dari keranjang`}
+                                                                className="min-h-11 px-3.5 rounded-lg bg-danger-tint text-danger-text border border-danger/25 hover:bg-danger hover:text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-brand"
+                                                            >
+                                                                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                                                                <span>Hapus</span>
+                                                            </button>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                disabled
+                                                                className="min-h-11 px-3.5 rounded-lg bg-surface-subtle text-ink-muted text-xs font-semibold opacity-60 cursor-not-allowed"
+                                                            >
+                                                                Stok Habis
+                                                            </button>
+                                                        )
                                                     ) : qty === 0 ? (
                                                         <button
                                                             type="button"
@@ -442,6 +487,14 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                                 </div>
                                             </div>
                                         </div>
+
+                                        {qty > 0 && soldOut && (
+                                            <div className="mt-3 pt-2.5 border-t border-border flex items-center justify-between gap-2 text-xs text-danger-text">
+                                                <span className="font-medium tabular-nums">
+                                                    {qty} porsi di keranjang · stok menu ini baru saja habis
+                                                </span>
+                                            </div>
+                                        )}
 
                                         {qty > 0 && !soldOut && (
                                             <div className="mt-3 pt-2.5 border-t border-border space-y-2">
@@ -492,29 +545,73 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                 </div>
 
                                 <div className="divide-y divide-border">
-                                    {cartLines.map((line) => (
-                                        <div key={line.item.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
-                                            <div className="min-w-0 space-y-0.5">
-                                                <p className="text-sm font-semibold text-ink">
-                                                    <span className="font-mono text-brand mr-1.5 tabular-nums">
-                                                        {line.quantity}x
-                                                    </span>
-                                                    {line.item.name}
-                                                </p>
-                                                <p className="text-xs text-ink-muted tabular-nums">
-                                                    {formatRupiah(line.item.harga)} / porsi
-                                                </p>
-                                                {line.notes && (
-                                                    <p className="text-xs text-ink-secondary">
-                                                        Catatan: {line.notes}
-                                                    </p>
-                                                )}
-                                            </div>
-                                            <span className="text-sm font-bold text-ink tabular-nums shrink-0">
-                                                {formatRupiah(line.subtotal)}
-                                            </span>
+                                    {cartLines.length === 0 ? (
+                                        <div className="py-4 text-center space-y-3">
+                                            <p className="text-sm text-ink-secondary">
+                                                Keranjang pesanan Anda saat ini kosong.
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={() => setStep('catalog')}
+                                                className="min-h-11 px-4 rounded-lg border border-border-strong bg-surface text-sm font-semibold text-ink hover:bg-surface-subtle inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-brand"
+                                            >
+                                                Kembali ke Menu
+                                            </button>
                                         </div>
-                                    ))}
+                                    ) : (
+                                        cartLines.map((line) => (
+                                            <div key={line.item.id} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3">
+                                                <div className="min-w-0 space-y-0.5">
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <p
+                                                            className={`text-sm font-semibold ${
+                                                                line.soldOut ? 'line-through text-ink-muted' : 'text-ink'
+                                                            }`}
+                                                        >
+                                                            <span className="font-mono text-brand mr-1.5 tabular-nums">
+                                                                {line.quantity}x
+                                                            </span>
+                                                            {line.item.name}
+                                                        </p>
+                                                        {line.soldOut && (
+                                                            <span className="px-2 py-0.5 rounded-full bg-danger-tint text-danger-text text-[11px] font-semibold">
+                                                                Habis
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs text-ink-muted tabular-nums">
+                                                        {formatRupiah(line.item.harga)} / porsi
+                                                    </p>
+                                                    {line.notes && (
+                                                        <p className="text-xs text-ink-secondary">
+                                                            Catatan: {line.notes}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex items-center gap-2 shrink-0">
+                                                    <span
+                                                        className={`text-sm font-bold tabular-nums ${
+                                                            line.soldOut ? 'line-through text-ink-muted' : 'text-ink'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(line.subtotal)}
+                                                    </span>
+                                                    {line.soldOut && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => removeFromCart(line.item.id)}
+                                                            aria-label={`Hapus ${line.item.name} dari keranjang`}
+                                                            className="min-h-11 px-3 rounded-lg bg-danger-tint text-danger-text border border-danger/25 hover:bg-danger hover:text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-brand"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                                                            <span>Hapus</span>
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        ))
+                                    )}
                                 </div>
 
                                 <div className="pt-3 border-t border-border flex items-center justify-between gap-3">
@@ -619,9 +716,15 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                 </button>
                             </section>
 
+                            {hasSoldOutInCart && (
+                                <p role="status" className="text-xs font-semibold text-danger-text bg-danger-tint border border-danger/25 rounded-xl px-3.5 py-2.5">
+                                    Hapus menu yang habis di atas agar pesanan dapat diproses.
+                                </p>
+                            )}
+
                             <button
                                 type="submit"
-                                disabled={submitting || cartLines.length === 0}
+                                disabled={submitting || cartLines.length === 0 || hasSoldOutInCart}
                                 className="w-full min-h-12 px-5 rounded-xl bg-brand hover:bg-brand-hover text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2 tabular-nums"
                             >
                                 <span>
@@ -647,7 +750,9 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                         <p className="text-sm font-bold tabular-nums truncate">
                                             {totalItems} Item · {formatRupiah(totalAmount)}
                                         </p>
-                                        <p className="text-xs text-white/75 truncate">{locationLabel}</p>
+                                        <p className="text-xs text-white/75 truncate">
+                                            {hasSoldOutInCart ? `${locationLabel} · Ada menu habis` : locationLabel}
+                                        </p>
                                     </div>
                                 </div>
 
