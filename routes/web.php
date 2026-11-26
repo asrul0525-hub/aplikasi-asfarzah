@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Owner\DiningTableController;
+use App\Http\Controllers\Owner\MenuCategoryController;
+use App\Http\Controllers\Owner\MenuItemController;
+use App\Http\Controllers\Owner\SettingsController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -19,7 +23,30 @@ Route::middleware('auth')->group(function () {
         ->middleware('role.cashier_or_owner')
         ->name('cashier.dashboard');
 
-    Route::get('/owner/dashboard', fn () => Inertia::render('Owner/Dashboard'))
-        ->middleware('role.owner')
-        ->name('owner.dashboard');
+    Route::middleware('role.owner')
+        ->prefix('owner')
+        ->name('owner.')
+        ->group(function () {
+            Route::get('/dashboard', fn () => Inertia::render('Owner/Dashboard'))->name('dashboard');
+
+            Route::get('/menus', [MenuItemController::class, 'index'])->name('menus.index');
+            Route::post('/categories', [MenuCategoryController::class, 'store'])->name('categories.store');
+            Route::put('/categories/{menuCategory}', [MenuCategoryController::class, 'update'])->name('categories.update');
+            Route::delete('/categories/{menuCategory}', [MenuCategoryController::class, 'destroy'])->name('categories.destroy');
+
+            Route::post('/menus', [MenuItemController::class, 'store'])->name('menus.store');
+            Route::put('/menus/{menuItem}', [MenuItemController::class, 'update'])->name('menus.update');
+            Route::patch('/menus/{menuItem}/availability', [MenuItemController::class, 'toggleAvailability'])->name('menus.toggle-availability');
+            Route::delete('/menus/{menuItem}', [MenuItemController::class, 'destroy'])->name('menus.destroy');
+
+            Route::get('/tables', [DiningTableController::class, 'index'])->name('tables.index');
+            Route::get('/tables/qr-sheet', [DiningTableController::class, 'qrSheet'])->name('tables.qr-sheet');
+            Route::post('/tables', [DiningTableController::class, 'store'])->name('tables.store');
+            Route::put('/tables/{diningTable}', [DiningTableController::class, 'update'])->name('tables.update');
+            Route::delete('/tables/{diningTable}', [DiningTableController::class, 'destroy'])->name('tables.destroy');
+            Route::get('/tables/{diningTable}/qr-svg', [DiningTableController::class, 'downloadSvg'])->name('tables.qr-svg');
+
+            Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
+            Route::post('/settings', [SettingsController::class, 'update'])->name('settings.update');
+        });
 });
