@@ -5,15 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function (Request $request) {
-    $user = $request->user();
-
-    if (! $user || ! $user->is_active) {
-        return redirect('/login');
-    }
-
-    return redirect($user->dashboardPath());
-});
+Route::get('/', fn (Request $request) => redirect(AuthenticatedSessionController::resolveEntryPath($request)));
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');

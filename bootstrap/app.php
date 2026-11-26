@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Middleware\EnsureCashierOrOwner;
 use App\Http\Middleware\EnsureOwner;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -24,11 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role.cashier_or_owner' => EnsureCashierOrOwner::class,
         ]);
 
-        $middleware->redirectUsersTo(function (Request $request): string {
-            $user = $request->user();
-
-            return $user ? $user->dashboardPath() : '/';
-        });
+        $middleware->redirectUsersTo(
+            fn (Request $request): string => AuthenticatedSessionController::resolveEntryPath($request)
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
