@@ -42,10 +42,14 @@ export default function OrderStatus({
     const [store, setStore] = useState(initialStore);
     const clockOffsetRef = useRef(0);
     const pollInFlightRef = useRef(false);
+    const qrCopyTimerRef = useRef(null);
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [isPolling, setIsPolling] = useState(false);
+    const [pollFailed, setPollFailed] = useState(false);
     const [copied, setCopied] = useState(false);
     const [clipboardUnavailable, setClipboardUnavailable] = useState(false);
+    const [qrCopied, setQrCopied] = useState(false);
+    const [qrCopyUnavailable, setQrCopyUnavailable] = useState(false);
     const [actionLoading, setActionLoading] = useState(null);
     const [actionMessage, setActionMessage] = useState(null);
     const [actionError, setActionError] = useState(null);
@@ -53,7 +57,16 @@ export default function OrderStatus({
     useEffect(() => {
         setOrder(initialOrder);
         setStore(initialStore);
+        setPollFailed(false);
     }, [initialOrder, initialStore]);
+
+    useEffect(() => {
+        return () => {
+            if (qrCopyTimerRef.current) {
+                clearTimeout(qrCopyTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         if (serverNow) {
@@ -98,8 +111,10 @@ export default function OrderStatus({
                     setNowMs(Date.now() + clockOffsetRef.current);
                 }
             }
+            setPollFailed(false);
         } catch {
             // Keep existing status visible when temporary network issue occurs
+            setPollFailed(true);
         } finally {
             pollInFlightRef.current = false;
             setIsPolling(false);
@@ -137,6 +152,33 @@ export default function OrderStatus({
             setTimeout(() => setCopied(false), 2000);
         } catch {
             setClipboardUnavailable(true);
+        }
+    }
+
+    async function handleCopyQrString() {
+        const qrString = order?.payment?.qr_string;
+        if (!qrString) {
+            return;
+        }
+
+        if (qrCopyTimerRef.current) {
+            clearTimeout(qrCopyTimerRef.current);
+        }
+
+        if (!navigator.clipboard?.writeText) {
+            setQrCopied(false);
+            setQrCopyUnavailable(true);
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(qrString);
+            setQrCopyUnavailable(false);
+            setQrCopied(true);
+            qrCopyTimerRef.current = setTimeout(() => setQrCopied(false), 2000);
+        } catch {
+            setQrCopied(false);
+            setQrCopyUnavailable(true);
         }
     }
 
@@ -254,7 +296,7 @@ export default function OrderStatus({
                     </button>
                 </header>
 
-                <main className="flex-1 px-4 py-4 space-y-4 pb-10">
+                <main className="flex-1 px-4 py-4 space-y-4 pb-[max(2.5rem,env(safe-area-inset-bottom))]">
                     <div className="bg-surface border border-border rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                             <span className="text-xs text-ink-secondary shrink-0">Kode Pesanan</span>
@@ -280,6 +322,27 @@ export default function OrderStatus({
                             {statusMeta.label}
                         </span>
                     </div>
+
+                    {pollFailed && (
+                        <div
+                            role="status"
+                            aria-live="polite"
+                            className="p-3.5 rounded-xl bg-warning-tint border border-warning-border text-warning-text text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2.5"
+                        >
+                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                                <span>Koneksi sedang terganggu — mencoba memperbarui status secara otomatis...</span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={refreshStatus}
+                                disabled={isPolling}
+                                className="min-h-11 px-3.5 rounded-lg border border-warning-border bg-surface text-ink text-xs font-bold hover:bg-surface-subtle transition-colors shrink-0 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-brand"
+                            >
+                                {isPolling ? 'Memuat...' : 'Coba Lagi'}
+                            </button>
+                        </div>
+                    )}
 
                     {actionMessage && (
                         <div
@@ -353,6 +416,51 @@ export default function OrderStatus({
                                         alt={`QRIS Pembayaran ${order.order_code}`}
                                         className="w-52 h-52 object-contain mx-auto"
                                     />
+                                </div>
+                            ) : order.payment?.qr_string ? (
+                                <div className="bg-surface-subtle rounded-xl p-4 space-y-3 text-left">
+                                    <div className="space-y-1">
+                                        <p className="text-sm font-semibold text-ink">
+                                            Kode QRIS Tersedia
+                                        </p>
+                                        <p className="text-xs text-ink-secondary leading-relaxed">
+                                            Gambar QR belum tampil. Salin kode QRIS di bawah ini atau tunjukkan ke kasir bila diperlukan.
+                                        </p>
+                                    </div>
+                                    <p className="font-mono text-xs break-all select-all rounded-lg border border-border bg-canvas p-3 text-ink">
+                                        {order.payment.qr_string}
+                                    </p>
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={handleCopyQrString}
+                                            className="min-h-11 px-4 rounded-lg border border-border-strong bg-surface hover:bg-surface-subtle text-xs font-bold text-ink inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-brand"
+                                        >
+                                            {qrCopied ? (
+                                                <Check className="w-4 h-4 text-success" strokeWidth={1.75} aria-hidden="true" />
+                                            ) : (
+                                                <Copy className="w-4 h-4 text-ink-secondary" strokeWidth={1.75} aria-hidden="true" />
+                                            )}
+                                            <span>{qrCopied ? 'Kode QRIS Tersalin' : 'Salin Kode QRIS'}</span>
+                                        </button>
+                                        <span
+                                            role="status"
+                                            aria-live="polite"
+                                            className={`text-xs font-semibold ${
+                                                qrCopied
+                                                    ? 'text-success-text'
+                                                    : qrCopyUnavailable
+                                                      ? 'text-warning-text'
+                                                      : 'text-ink-muted'
+                                            }`}
+                                        >
+                                            {qrCopied
+                                                ? 'Tersalin ke papan klip.'
+                                                : qrCopyUnavailable
+                                                  ? 'Salin manual kode di atas.'
+                                                  : ''}
+                                        </span>
+                                    </div>
                                 </div>
                             ) : (
                                 <div className="bg-surface-subtle rounded-xl p-4 space-y-1.5">

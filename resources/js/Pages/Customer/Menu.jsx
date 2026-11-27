@@ -199,6 +199,12 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
             {
                 preserveScroll: true,
                 onStart: () => setSubmitting(true),
+                onError: () => {
+                    if (typeof window !== 'undefined') {
+                        const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
+                    }
+                },
                 onFinish: () => setSubmitting(false),
             }
         );
@@ -518,6 +524,7 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                                         maxLength={255}
                                                         value={notes}
                                                         onChange={(e) => updateNotes(item.id, e.target.value)}
+                                                        aria-label={`Catatan untuk ${item.name}`}
                                                         placeholder="Misal: tidak pedas, tanpa bawang, es sedikit"
                                                         className="w-full min-h-11 px-3 rounded-lg bg-canvas border border-border-strong text-sm text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 focus:ring-brand focus:border-brand"
                                                     />
@@ -740,7 +747,7 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
 
                 {step === 'catalog' && totalItems > 0 && (
                     <div className="fixed bottom-0 inset-x-0 z-40 pointer-events-none">
-                        <div className="max-w-lg mx-auto px-4 pb-4">
+                        <div className="max-w-lg mx-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
                             <div className="pointer-events-auto bg-ink text-white rounded-xl p-3 shadow-[0_8px_24px_-4px_rgba(31,26,23,0.18)] flex items-center justify-between gap-3">
                                 <div className="flex items-center gap-3 min-w-0">
                                     <div className="w-10 h-10 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
@@ -759,7 +766,7 @@ export default function Menu({ store = {}, table = {}, categories = [], menuItem
                                 <button
                                     type="button"
                                     onClick={() => setStep('checkout')}
-                                    className="min-h-11 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+                                    className="min-h-12 px-4 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
                                 >
                                     <span>Lanjut Bayar</span>
                                     <ChevronRight className="w-4 h-4" strokeWidth={1.75} />

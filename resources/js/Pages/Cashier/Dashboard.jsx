@@ -353,12 +353,15 @@ export default function Dashboard({
 
     const clockOffsetRef = useRef(0);
     const pollInFlightRef = useRef(false);
+    const pendingPollRef = useRef(false);
+    const mountedRef = useRef(true);
     const hasInitializedPaidIdsRef = useRef(false);
     const knownPaidIdsRef = useRef(new Set());
     const audioEnabledRef = useRef(audioEnabled);
 
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [isPolling, setIsPolling] = useState(false);
+    const [pollError, setPollError] = useState(null);
     const [lastSyncedAt, setLastSyncedAt] = useState(initialServerNow);
 
     // Duty switcher modal state
@@ -399,6 +402,13 @@ export default function Dashboard({
     // Feedback banners
     const [feedbackMessage, setFeedbackMessage] = useState(flash?.success || null);
     const [feedbackError, setFeedbackError] = useState(flash?.error || null);
+
+    useEffect(() => {
+        mountedRef.current = true;
+        return () => {
+            mountedRef.current = false;
+        };
+    }, []);
 
     useEffect(() => {
         audioEnabledRef.current = audioEnabled;
@@ -464,8 +474,11 @@ export default function Dashboard({
         setQueues(nextQueues);
     }, []);
 
-    const refreshPoll = useCallback(async () => {
+    const refreshPoll = useCallback(async ({ force = false } = {}) => {
         if (pollInFlightRef.current) {
+            if (force) {
+                pendingPollRef.current = true;
+            }
             return;
         }
 
@@ -476,6 +489,12 @@ export default function Dashboard({
             const response = await window.axios.get('/kasir/poll', {
                 headers: { Accept: 'application/json' },
             });
+
+            if (!mountedRef.current) {
+                return;
+            }
+
+            setPollError(null);
 
             if (Object.prototype.hasOwnProperty.call(response.data || {}, 'active_cashier_name')) {
                 setActiveCashierName(response.data.active_cashier_name);
@@ -508,9 +527,20 @@ export default function Dashboard({
             }
         } catch {
             // Keep existing queue state visible on transient network failure
+            if (mountedRef.current) {
+                setPollError('Koneksi ke server terganggu — mencoba menyinkronkan antrian secara otomatis...');
+            }
         } finally {
             pollInFlightRef.current = false;
-            setIsPolling(false);
+            if (mountedRef.current) {
+                setIsPolling(false);
+                if (pendingPollRef.current) {
+                    pendingPollRef.current = false;
+                    void refreshPoll({ force: false });
+                }
+            } else {
+                pendingPollRef.current = false;
+            }
         }
     }, [applyPolledQueues]);
 
@@ -688,7 +718,7 @@ export default function Dashboard({
                 response.data?.message || 'Slip dapur dikirim ke printer thermal RawBT.'
             );
             setFeedbackError(null);
-            await refreshPoll();
+            await refreshPoll({ force: true });
         } catch (error) {
             if (error?.response?.status === 409) {
                 setLastPrintedReceipt(null);
@@ -696,7 +726,7 @@ export default function Dashboard({
                     error?.response?.data?.message ||
                         'Pesanan ini sudah dicetak ke dapur. Gunakan tombol "Cetak Ulang".'
                 );
-                await refreshPoll();
+                await refreshPoll({ force: true });
             } else {
                 setFeedbackError(extractAxiosErrorMessage(error, 'Gagal mencetak slip ke dapur.'));
             }
@@ -740,7 +770,7 @@ export default function Dashboard({
             );
             setFeedbackError(null);
             openReceiptPreviewModal(receipt);
-            await refreshPoll();
+            await refreshPoll({ force: true });
         } catch (error) {
             setFeedbackError(extractAxiosErrorMessage(error, 'Gagal mencetak ulang slip dapur.'));
         } finally {
@@ -798,7 +828,7 @@ export default function Dashboard({
             setLastPrintedReceipt(null);
             setFeedbackMessage(response.data?.message || 'Pesanan ditandai sudah diantar.');
             setFeedbackError(null);
-            await refreshPoll();
+            await refreshPoll({ force: true });
         } catch (error) {
             setFeedbackError(extractAxiosErrorMessage(error, 'Gagal menandai pesanan sudah diantar.'));
         } finally {
@@ -844,7 +874,7 @@ export default function Dashboard({
 
         setFeedbackError(null);
         setFeedbackMessage(data?.message || 'Pembatalan dan refund pesanan berhasil disimpan.');
-        await refreshPoll();
+        await refreshPoll({ force: true });
     }
 
     function handleOpenCorrectionPreview(data) {
@@ -955,7 +985,7 @@ export default function Dashboard({
             setLastPrintedReceipt(null);
             setFeedbackMessage(response.data?.message || 'Pembayaran tunai berhasil dikonfirmasi.');
             setFeedbackError(null);
-            await refreshPoll();
+            await refreshPoll({ force: true });
         } catch (error) {
             const errors = error?.response?.data?.errors;
             const firstError = errors ? Object.values(errors).flat()[0] : error?.response?.data?.message;
@@ -1001,7 +1031,7 @@ export default function Dashboard({
             setFeedbackError(null);
             setFallbackTargetOrder(null);
             setQrPreviewOrder(null);
-            await refreshPoll();
+            await refreshPoll({ force: true });
         } catch (error) {
             const errors = error?.response?.data?.errors;
             const firstError = errors ? Object.values(errors).flat()[0] : error?.response?.data?.message;
@@ -1042,14 +1072,22 @@ export default function Dashboard({
                                     <h1 className="text-base font-bold leading-tight text-ink">
                                         {storeName}
                                     </h1>
-                                    <span className="inline-flex items-center gap-1 rounded-full bg-success-tint px-2 py-0.5 text-[11px] font-bold text-success-text">
+                                    <span
+                                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                            pollError
+                                                ? 'border border-warning-border bg-warning-tint text-warning-text'
+                                                : 'bg-success-tint text-success-text'
+                                        }`}
+                                    >
                                         <RefreshCw
                                             className={`h-3 w-3 ${isPolling ? 'animate-spin' : ''}`}
                                             strokeWidth={1.75}
                                             aria-hidden="true"
                                         />
                                         <span className="tabular-nums">
-                                            {formatTimeWib(lastSyncedAt || new Date(nowMs).toISOString())}
+                                            {pollError
+                                                ? 'Gangguan'
+                                                : formatTimeWib(lastSyncedAt || new Date(nowMs).toISOString())}
                                         </span>
                                     </span>
                                 </div>
@@ -1110,7 +1148,7 @@ export default function Dashboard({
                             className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
                         >
                             <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                            <span>+ Pesanan Manual</span>
+                            <span>Pesanan Manual</span>
                         </button>
 
                         <button
@@ -1218,6 +1256,32 @@ export default function Dashboard({
             </header>
 
             <main className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
+                {pollError && (
+                    <div
+                        role="status"
+                        aria-live="polite"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-tint px-4 py-3 text-sm font-semibold text-warning-text"
+                    >
+                        <div className="flex items-center gap-2.5">
+                            <AlertTriangle className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{pollError}</span>
+                        </div>
+                        <button
+                            type="button"
+                            onClick={() => refreshPoll({ force: true })}
+                            disabled={isPolling}
+                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning-border bg-surface px-3.5 text-xs font-bold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <RefreshCw
+                                className={`h-3.5 w-3.5 ${isPolling ? 'animate-spin' : ''}`}
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                            <span>{isPolling ? 'Menyinkronkan...' : 'Coba Sinkron'}</span>
+                        </button>
+                    </div>
+                )}
+
                 {!activeCashierName && (
                     <div
                         role="alert"
@@ -1286,7 +1350,7 @@ export default function Dashboard({
                         <button
                             type="button"
                             onClick={() => setFeedbackError(null)}
-                            className="min-h-10 rounded-lg px-2.5 text-xs font-bold hover:bg-surface/60"
+                            className="min-h-11 rounded-lg px-2.5 text-xs font-bold hover:bg-surface/60"
                         >
                             Tutup
                         </button>
@@ -2051,15 +2115,25 @@ export default function Dashboard({
                                 />
                             </div>
                         ) : (
-                            <div className="rounded-xl bg-warning-tint p-4 text-left text-xs text-warning-text">
+                            <div className="space-y-2.5 rounded-xl bg-warning-tint p-4 text-left text-xs text-warning-text">
                                 <div className="flex items-center gap-2 font-bold">
                                     <QrCode className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                     <span>Kode QRIS belum tersedia</span>
                                 </div>
-                                <p className="mt-1 leading-relaxed">
+                                <p className="leading-relaxed">
                                     {liveQrPreviewOrder.payment?.charge_error ||
                                         'QRIS Midtrans sedang diproses atau belum menghasilkan gambar QR.'}
                                 </p>
+                                {liveQrPreviewOrder.payment?.qr_string && (
+                                    <div className="space-y-1 rounded-lg border border-warning-border bg-surface p-3 text-ink">
+                                        <p className="text-[11px] font-bold uppercase tracking-wide text-ink-secondary">
+                                            Kode QRIS Cadangan
+                                        </p>
+                                        <p className="font-mono text-xs break-all select-all">
+                                            {liveQrPreviewOrder.payment.qr_string}
+                                        </p>
+                                    </div>
+                                )}
                             </div>
                         )}
 
@@ -2095,7 +2169,7 @@ export default function Dashboard({
                 nowMs={nowMs}
                 activeCashierName={activeCashierName}
                 onOrderCreated={async () => {
-                    await refreshPoll();
+                    await refreshPoll({ force: true });
                 }}
             />
 
