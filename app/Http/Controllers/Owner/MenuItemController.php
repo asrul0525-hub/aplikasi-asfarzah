@@ -128,8 +128,9 @@ class MenuItemController extends Controller
 
     public function destroy(MenuItem $menuItem): RedirectResponse
     {
-        $this->deletePublicImage($menuItem->image_path);
+        $imagePath = $menuItem->image_path;
         $menuItem->delete();
+        $this->deletePublicImage($imagePath);
 
         return back()->with('success', 'Menu berhasil dihapus.');
     }

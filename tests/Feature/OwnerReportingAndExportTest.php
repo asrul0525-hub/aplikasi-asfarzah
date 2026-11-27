@@ -693,6 +693,8 @@ class OwnerReportingAndExportTest extends TestCase
             ->assertInertia(function (Assert $page): void {
                 $page->component('Owner/AuditLogs')
                     ->has('logs', 3)
+                    ->where('totalCount', 3)
+                    ->where('truncated', false)
                     ->where('logs.0.kind', 'order_audit')
                     ->where('logs.0.action', 'kitchen_ticket_reprinted')
                     ->where('logs.0.action_label', 'Cetak Ulang Dapur')

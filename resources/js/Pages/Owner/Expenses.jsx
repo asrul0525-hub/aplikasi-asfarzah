@@ -49,6 +49,8 @@ export default function Expenses({
     const descInputId = useId();
     const descErrorId = useId();
     const receiptInputId = useId();
+    const receiptHintId = useId();
+    const receiptErrorId = useId();
     const newCategoryInputId = useId();
     const newCategoryErrorId = useId();
 
@@ -56,6 +58,7 @@ export default function Expenses({
     const amountRef = useRef(null);
     const dateRef = useRef(null);
     const descRef = useRef(null);
+    const receiptInputRef = useRef(null);
 
     const activeCategories = categories.filter((category) => category.is_active);
     const defaultCategoryId = activeCategories[0]?.id ? String(activeCategories[0].id) : '';
@@ -107,6 +110,9 @@ export default function Expenses({
             URL.revokeObjectURL(imagePreviewUrl);
         }
         setImagePreviewUrl(null);
+        if (receiptInputRef.current) {
+            receiptInputRef.current.value = '';
+        }
         expenseForm.setData({
             expense_category_id: defaultCategoryId,
             amount: '',
@@ -218,6 +224,9 @@ export default function Expenses({
             forceFormData: true,
             preserveScroll: true,
             onSuccess: () => {
+                if (receiptInputRef.current) {
+                    receiptInputRef.current.value = '';
+                }
                 setCreateModalOpen(false);
             },
         });
@@ -687,26 +696,41 @@ export default function Expenses({
                         <p className="block text-sm font-semibold text-ink">
                             Foto Nota / Struk (Opsional)
                         </p>
-                        <p className="mt-0.5 text-xs text-ink-muted">JPG, PNG, atau WEBP maksimal 3 MB.</p>
+                        <p id={receiptHintId} className="mt-0.5 text-xs text-ink-muted">
+                            JPG, PNG, atau WEBP maksimal 3 MB.
+                        </p>
                         <div className="mt-1.5">
                             <input
+                                ref={receiptInputRef}
                                 id={receiptInputId}
                                 name="receipt_image"
                                 type="file"
                                 accept="image/jpeg,image/png,image/webp"
                                 onChange={handleReceiptChange}
+                                aria-invalid={expenseForm.errors.receipt_image ? 'true' : 'false'}
+                                aria-describedby={[
+                                    receiptHintId,
+                                    expenseForm.errors.receipt_image ? receiptErrorId : null,
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
                                 className="peer sr-only"
                             />
                             <label
                                 htmlFor={receiptInputId}
-                                className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border-strong bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-subtle peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2"
+                                className={`flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed bg-canvas px-4 py-2.5 text-sm font-semibold text-ink hover:bg-surface-subtle peer-focus-visible:ring-2 peer-focus-visible:ring-brand peer-focus-visible:ring-offset-2 ${
+                                    expenseForm.errors.receipt_image ? 'border-danger' : 'border-border-strong'
+                                }`}
                             >
                                 <Upload className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
                                 <span>{expenseForm.data.receipt_image ? expenseForm.data.receipt_image.name : 'Pilih Foto Nota'}</span>
                             </label>
                         </div>
                         {expenseForm.errors.receipt_image && (
-                            <p className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger-text">
+                            <p
+                                id={receiptErrorId}
+                                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger-text"
+                            >
                                 <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                                 <span>{expenseForm.errors.receipt_image}</span>
                             </p>
@@ -726,6 +750,10 @@ export default function Expenses({
                                         }
                                         setImagePreviewUrl(null);
                                         expenseForm.setData('receipt_image', null);
+                                        expenseForm.clearErrors('receipt_image');
+                                        if (receiptInputRef.current) {
+                                            receiptInputRef.current.value = '';
+                                        }
                                     }}
                                     className="min-h-11 rounded-lg border border-border-strong px-3 text-xs font-semibold text-ink-secondary hover:bg-surface-subtle"
                                 >

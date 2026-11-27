@@ -27,7 +27,7 @@ class CashierClosingController extends Controller
         $today = now()->timezone((string) config('app.timezone', 'Asia/Jakarta'));
 
         $existingClosing = CashierClosing::query()
-            ->whereDate('closing_date', $today->toDateString())
+            ->where('closing_date', $today->toDateString())
             ->first();
 
         return Inertia::render('Cashier/Closing', [

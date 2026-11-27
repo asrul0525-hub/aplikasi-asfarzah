@@ -28,7 +28,7 @@ export function parseNumericDigits(value) {
     }
 
     const parsed = Number.parseInt(digits, 10);
-    return Number.isSafeInteger(parsed) ? parsed : 0;
+    return Number.isSafeInteger(parsed) ? parsed : Number.MAX_SAFE_INTEGER;
 }
 
 export default function CashierSubpageHeader({

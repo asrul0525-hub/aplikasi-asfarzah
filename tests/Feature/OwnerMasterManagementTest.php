@@ -316,8 +316,9 @@ class OwnerMasterManagementTest extends TestCase
         $singleSheetResponse->assertDontSee('/order/meja/meja-02');
         $singleSheetResponse->assertSee('<svg', false);
 
-        // Invalid ?table query returns 404
+        // Invalid ?table query (non-existent or array param) returns 404
         $this->actingAs($owner)->get('/owner/tables/qr-sheet?table=999999')->assertNotFound();
+        $this->actingAs($owner)->get('/owner/tables/qr-sheet?table[]=1')->assertNotFound();
 
         // Download SVG for dine-in table
         $dineInSvg = $this->actingAs($owner)->get("/owner/tables/{$meja01->id}/qr-svg");

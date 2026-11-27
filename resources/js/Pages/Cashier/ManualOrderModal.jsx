@@ -58,6 +58,7 @@ export default function ManualOrderModal({
 
     const cashInputRef = useRef(null);
     const fallbackInputRef = useRef(null);
+    const wasOpenRef = useRef(false);
 
     const [selectedTableId, setSelectedTableId] = useState(() => resolveDefaultTableId(tables));
     const [customerName, setCustomerName] = useState('');
@@ -76,7 +77,10 @@ export default function ManualOrderModal({
     const [qrFallbackError, setQrFallbackError] = useState(null);
 
     useEffect(() => {
-        if (!open) {
+        const justOpened = open && !wasOpenRef.current;
+        wasOpenRef.current = open;
+
+        if (!justOpened) {
             return;
         }
 

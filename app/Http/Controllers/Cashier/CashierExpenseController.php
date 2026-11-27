@@ -60,13 +60,14 @@ class CashierExpenseController extends Controller
     {
         $cashierName = $this->cashierDutyService->requireActiveCashierName($request);
         $validated = $request->validated();
+        $now = now()->toImmutable();
 
         $expense = $this->cashierExpenseService->recordDrawerExpense(
             (int) $validated['expense_category_id'],
             (int) $validated['amount'],
             (string) $validated['description'],
             $cashierName,
-            now(),
+            $now,
             $request->user()
         );
 
@@ -74,7 +75,7 @@ class CashierExpenseController extends Controller
 
         if ($request->expectsJson()) {
             $totalToday = (int) $this->cashierExpenseService
-                ->listDrawerExpensesForDate(now())
+                ->listDrawerExpensesForDate($now)
                 ->sum('amount');
 
             return response()->json([

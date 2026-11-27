@@ -13,6 +13,7 @@ use App\Models\OrderRefund;
 use App\Models\OrderRefundItem;
 use App\Models\Payment;
 use App\Services\ThermalReceiptFormatter;
+use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Tests\TestCase;
 
@@ -345,6 +346,111 @@ class ThermalReceiptFormatterTest extends TestCase
         $this->assertStringContainsString('Kanal  : Transfer BCA', $fallbackStripped);
         $this->assertStringNotContainsString('Tunai Diterima', $fallbackStripped);
         $this->assertStringNotContainsString('Refund', $fallbackStripped);
+    }
+
+    public function test_formatter_omits_emoji_only_labels_and_preserves_carbon_timezone(): void
+    {
+        $formatter = new ThermalReceiptFormatter;
+
+        $table = new DiningTable([
+            'kode_unik' => 'meja-05',
+            'nama' => 'Meja 05',
+            'tipe' => TableType::DineIn,
+            'is_active' => true,
+        ]);
+
+        $payment = new Payment([
+            'method' => PaymentMethod::ManualNonCash,
+            'fallback_channel' => '💳✨',
+            'status' => PaymentStatus::Paid,
+            'amount' => 20000,
+        ]);
+
+        $item = new OrderItem([
+            'menu_name_snapshot' => 'Soto Ayam',
+            'unit_price_snapshot' => 20000,
+            'quantity' => 1,
+            'cancelled_quantity' => 0,
+            'subtotal' => 20000,
+        ]);
+        $item->id = 1;
+
+        $mutablePaidAt = Carbon::parse('2026-11-26 05:15:00', 'UTC');
+        $order = new class extends Order
+        {
+            public ?Carbon $fixedPaidAt = null;
+
+            public function getAttribute($key)
+            {
+                if ($key === 'paid_at') {
+                    return $this->fixedPaidAt;
+                }
+
+                return parent::getAttribute($key);
+            }
+        };
+        $order->fill([
+            'order_code' => 'ASF-261126-EMOJI1',
+            'order_type' => TableType::DineIn,
+            'customer_name' => '😀🎉',
+            'queue_number' => 9,
+            'status' => OrderStatus::Dibayar,
+            'total_amount' => 20000,
+            'refunded_amount' => 0,
+            'cashier_name_snapshot' => 'Rina',
+        ]);
+        $order->fixedPaidAt = $mutablePaidAt;
+        $order->setRelation('diningTable', $table);
+        $order->setRelation('latestPayment', $payment);
+        $order->setRelation('items', collect([$item]));
+
+        $kitchenStripped = ThermalReceiptFormatter::stripEscPos($formatter->formatKitchenTicket($order, false));
+        $receiptStripped = ThermalReceiptFormatter::stripEscPos($formatter->formatCustomerReceipt($order, [
+            'store_name' => 'Warung Asfarzah',
+            'receipt_footer' => '',
+        ]));
+
+        $this->assertStringNotContainsString('Nama:', $kitchenStripped);
+        $this->assertStringNotContainsString('Nama   :', $receiptStripped);
+        $this->assertStringNotContainsString('Kanal  :', $receiptStripped);
+        $this->assertStringContainsString('12:15', $kitchenStripped);
+        $this->assertSame('UTC', $mutablePaidAt->timezoneName);
+
+        $refundItem = new OrderRefundItem([
+            'order_item_id' => 1,
+            'cancelled_quantity' => 1,
+            'refund_amount' => 20000,
+        ]);
+        $refundItem->id = 1;
+        $refundItem->setRelation('orderItem', $item);
+
+        $mutableRefundAt = Carbon::parse('2026-11-26 05:30:00', 'UTC');
+        $refund = new class extends OrderRefund
+        {
+            public ?Carbon $fixedCreatedAt = null;
+
+            public function getAttribute($key)
+            {
+                if ($key === 'created_at') {
+                    return $this->fixedCreatedAt;
+                }
+
+                return parent::getAttribute($key);
+            }
+        };
+        $refund->fill([
+            'reason' => 'Batal',
+            'cashier_name_snapshot' => 'Rina',
+        ]);
+        $refund->fixedCreatedAt = $mutableRefundAt;
+        $refund->setRelation('items', collect([$refundItem]));
+
+        $correctionStripped = ThermalReceiptFormatter::stripEscPos(
+            $formatter->formatCancellationCorrection($order, $refund)
+        );
+        $this->assertStringNotContainsString('Nama:', $correctionStripped);
+        $this->assertStringContainsString('12:30', $correctionStripped);
+        $this->assertSame('UTC', $mutableRefundAt->timezoneName);
     }
 
     private function assertLinesWithin32Columns(string $strippedText): void

@@ -126,12 +126,13 @@ class OwnerExpenseController extends Controller
             ]);
         }
 
-        if (is_string($expense->receipt_image_path) && $expense->receipt_image_path !== '') {
-            Storage::disk('public')->delete($expense->receipt_image_path);
-        }
-
         $deletedId = $expense->id;
+        $receiptPath = $expense->receipt_image_path;
         $expense->delete();
+
+        if (is_string($receiptPath) && $receiptPath !== '') {
+            Storage::disk('public')->delete($receiptPath);
+        }
 
         $message = 'Pengeluaran Owner berhasil dihapus.';
 

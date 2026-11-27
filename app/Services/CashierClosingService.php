@@ -85,7 +85,7 @@ class CashierClosingService
 
         $totalCashDrawerExpenses = (int) Expense::query()
             ->where('source', ExpenseSource::CashierDrawer)
-            ->whereDate('expense_date', $dateString)
+            ->where('expense_date', $dateString)
             ->sum('amount');
 
         $totalGrossSales = $expectedCashSales + $expectedQrisTotal + $expectedManualNonCashTotal;
@@ -100,7 +100,7 @@ class CashierClosingService
             ->count();
 
         $alreadyClosed = CashierClosing::query()
-            ->whereDate('closing_date', $dateString)
+            ->where('closing_date', $dateString)
             ->exists();
 
         return [
@@ -184,7 +184,7 @@ class CashierClosingService
                 $actor
             ): CashierClosing {
                 $alreadyClosed = CashierClosing::query()
-                    ->whereDate('closing_date', $dateString)
+                    ->where('closing_date', $dateString)
                     ->lockForUpdate()
                     ->exists();
 

@@ -470,7 +470,16 @@ class OwnerReportService
             ->setTimezone($this->timezone())
             ->toDateString();
 
-        $receiptPath = $receipt?->store('expense-receipts', 'public');
+        $receiptPath = null;
+        if ($receipt !== null) {
+            $storedPath = $receipt->store('expense-receipts', 'public');
+            if (! is_string($storedPath) || $storedPath === '') {
+                throw ValidationException::withMessages([
+                    'receipt_image' => 'Gagal menyimpan file lampiran nota.',
+                ]);
+            }
+            $receiptPath = $storedPath;
+        }
 
         try {
             $expense = Expense::create([

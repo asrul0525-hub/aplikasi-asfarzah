@@ -67,14 +67,28 @@ class MidtransService
             ]);
 
         $body = $response->json();
+        $rawStatusCode = is_array($body) ? ($body['status_code'] ?? null) : null;
+        $bodyStatusCode = is_scalar($rawStatusCode) && ! is_bool($rawStatusCode)
+            ? (string) $rawStatusCode
+            : null;
 
         if (
             ! $response->successful()
             || ! is_array($body)
-            || ! in_array((string) ($body['status_code'] ?? ''), ['200', '201'], true)
+            || ! in_array($bodyStatusCode, ['200', '201'], true)
         ) {
-            $statusCode = is_array($body) ? (string) ($body['status_code'] ?? $response->status()) : (string) $response->status();
-            $statusMessage = is_array($body) ? (string) ($body['status_message'] ?? $response->body()) : $response->body();
+            $statusCode = $bodyStatusCode ?? (string) $response->status();
+            $rawStatusMessage = is_array($body) ? ($body['status_message'] ?? null) : null;
+            if (is_string($rawStatusMessage) && $rawStatusMessage !== '') {
+                $statusMessage = $rawStatusMessage;
+            } elseif (is_scalar($rawStatusMessage) && ! is_bool($rawStatusMessage)) {
+                $statusMessage = (string) $rawStatusMessage;
+            } elseif ($rawStatusMessage !== null) {
+                $encodedMessage = json_encode($rawStatusMessage, JSON_UNESCAPED_UNICODE);
+                $statusMessage = is_string($encodedMessage) ? $encodedMessage : $response->body();
+            } else {
+                $statusMessage = $response->body();
+            }
 
             throw new \RuntimeException("Midtrans charge gagal ({$statusCode}): {$statusMessage}");
         }

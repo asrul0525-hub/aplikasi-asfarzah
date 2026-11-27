@@ -36,7 +36,7 @@ class ThermalReceiptFormatter
 
         $location = $this->resolveLocation($order);
         $queueLabel = QueueNumberService::formatQueueNumber($order->queue_number) ?? '#---';
-        $paidAt = ($order->paid_at ?? $order->created_at ?? now())->timezone('Asia/Jakarta');
+        $paidAt = ($order->paid_at ?? $order->created_at ?? now())->copy()->timezone('Asia/Jakarta');
 
         $out = self::ESC_INIT;
 
@@ -56,8 +56,9 @@ class ThermalReceiptFormatter
         $out .= "Tgl : {$paidAt->format('d/m/Y')}  Jam : {$paidAt->format('H:i')}\n";
         $out .= $this->linesToBlock($this->wrapPrefixed('Kode: ', (string) $order->order_code, '      '));
 
-        if (filled($order->customer_name)) {
-            $out .= $this->linesToBlock($this->wrapPrefixed('Nama: ', (string) $order->customer_name, '      '));
+        $customerName = $this->normalizeText((string) ($order->customer_name ?? ''));
+        if ($customerName !== '') {
+            $out .= $this->linesToBlock($this->wrapPrefixed('Nama: ', $customerName, '      '));
         }
 
         $out .= $this->divider('-');
@@ -99,7 +100,7 @@ class ThermalReceiptFormatter
 
         $location = $this->resolveLocation($order);
         $queueLabel = QueueNumberService::formatQueueNumber($order->queue_number) ?? '#---';
-        $refundAt = ($refund->created_at ?? now())->timezone('Asia/Jakarta');
+        $refundAt = ($refund->created_at ?? now())->copy()->timezone('Asia/Jakarta');
 
         $out = self::ESC_INIT;
         $out .= self::ESC_ALIGN_CENTER.self::ESC_BOLD_ON.self::GS_SIZE_DOUBLE_HEIGHT;
@@ -116,8 +117,9 @@ class ThermalReceiptFormatter
         $out .= "Tgl : {$refundAt->format('d/m/Y')}  Jam : {$refundAt->format('H:i')}\n";
         $out .= $this->linesToBlock($this->wrapPrefixed('Kode: ', (string) $order->order_code, '      '));
 
-        if (filled($order->customer_name)) {
-            $out .= $this->linesToBlock($this->wrapPrefixed('Nama: ', (string) $order->customer_name, '      '));
+        $customerName = $this->normalizeText((string) ($order->customer_name ?? ''));
+        if ($customerName !== '') {
+            $out .= $this->linesToBlock($this->wrapPrefixed('Nama: ', $customerName, '      '));
         }
 
         $out .= $this->divider('-');
@@ -156,7 +158,7 @@ class ThermalReceiptFormatter
         $storeName = $this->normalizeText((string) ($storeSettings['store_name'] ?? 'Warung Asfarzah')) ?: 'Warung Asfarzah';
         $location = $this->resolveLocation($order);
         $queueLabel = QueueNumberService::formatQueueNumber($order->queue_number);
-        $paidAt = ($order->paid_at ?? $order->created_at ?? now())->timezone('Asia/Jakarta');
+        $paidAt = ($order->paid_at ?? $order->created_at ?? now())->copy()->timezone('Asia/Jakarta');
 
         $out = self::ESC_INIT;
         $out .= self::ESC_ALIGN_CENTER.self::ESC_BOLD_ON.self::GS_SIZE_DOUBLE_HEIGHT;
@@ -172,8 +174,9 @@ class ThermalReceiptFormatter
         $out .= $this->linesToBlock($this->wrapPrefixed('Lokasi : ', $location, '         '));
         $out .= "Tgl    : {$paidAt->format('d/m/Y H:i')} WIB\n";
 
-        if (filled($order->customer_name)) {
-            $out .= $this->linesToBlock($this->wrapPrefixed('Nama   : ', (string) $order->customer_name, '         '));
+        $customerName = $this->normalizeText((string) ($order->customer_name ?? ''));
+        if ($customerName !== '') {
+            $out .= $this->linesToBlock($this->wrapPrefixed('Nama   : ', $customerName, '         '));
         }
 
         $out .= $this->divider('-');
@@ -217,9 +220,12 @@ class ThermalReceiptFormatter
 
         $out .= $this->linesToBlock($this->wrapPrefixed('Bayar  : ', $paymentMethodLabel, '         '));
 
-        if ($payment?->method === PaymentMethod::ManualNonCash && filled($payment->fallback_channel)) {
+        $fallbackChannel = $payment?->method === PaymentMethod::ManualNonCash
+            ? $this->normalizeText((string) ($payment->fallback_channel ?? ''))
+            : '';
+        if ($fallbackChannel !== '') {
             $out .= $this->linesToBlock(
-                $this->wrapPrefixed('Kanal  : ', (string) $payment->fallback_channel, '         ')
+                $this->wrapPrefixed('Kanal  : ', $fallbackChannel, '         ')
             );
         }
 

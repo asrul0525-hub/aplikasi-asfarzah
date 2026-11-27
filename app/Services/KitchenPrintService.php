@@ -34,6 +34,7 @@ class KitchenPrintService
             if ($affected === 0) {
                 $fresh = Order::query()
                     ->with(['diningTable', 'items', 'latestPayment'])
+                    ->lockForUpdate()
                     ->findOrFail($order->id);
 
                 if ($fresh->status === OrderStatus::DicetakDapur) {

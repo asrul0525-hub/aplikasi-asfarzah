@@ -36,8 +36,14 @@ export default function Settings({ settings, midtrans }) {
         midtrans_client_key: '',
     });
 
-    const yellowNum = Number(data.warning_yellow_minutes);
-    const redNum = Number(data.warning_red_minutes);
+    const yellowNum =
+        String(data.warning_yellow_minutes ?? '').trim() === ''
+            ? Number.NaN
+            : Number(data.warning_yellow_minutes);
+    const redNum =
+        String(data.warning_red_minutes ?? '').trim() === ''
+            ? Number.NaN
+            : Number(data.warning_red_minutes);
     const thresholdMismatch =
         !Number.isNaN(yellowNum) && !Number.isNaN(redNum) && redNum <= yellowNum;
 

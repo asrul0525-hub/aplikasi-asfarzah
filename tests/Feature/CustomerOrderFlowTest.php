@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Services\OrderCreationService;
 use App\Services\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -356,6 +357,27 @@ class CustomerOrderFlowTest extends TestCase
                 ['menu_item_id' => $nasiGoreng->id, 'quantity' => 0],
             ],
         ])->assertStatus(422)->assertJsonValidationErrors('items.0.quantity');
+
+        // Fractional quantity string must be rejected both via HTTP and direct service call
+        $this->postJson('/order/checkout', [
+            'table_code' => $meja01->kode_unik,
+            'payment_method' => PaymentMethod::QrisMidtrans->value,
+            'items' => [
+                ['menu_item_id' => $nasiGoreng->id, 'quantity' => '1.5'],
+            ],
+        ])->assertStatus(422)->assertJsonValidationErrors('items.0.quantity');
+
+        $fractionalRejected = false;
+        try {
+            app(OrderCreationService::class)->createOrder(
+                $meja01,
+                [['menu_item_id' => $nasiGoreng->id, 'quantity' => '1.5']],
+                PaymentMethod::QrisMidtrans
+            );
+        } catch (ValidationException $e) {
+            $fractionalRejected = array_key_exists('items', $e->errors());
+        }
+        $this->assertTrue($fractionalRejected, 'Direct service call must reject fractional quantity strings.');
 
         $this->assertSame($orderCountBeforeRejections, Order::count());
     }

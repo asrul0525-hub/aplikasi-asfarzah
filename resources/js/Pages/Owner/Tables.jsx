@@ -11,7 +11,7 @@ import {
     ShoppingBag,
     Trash2,
 } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import Modal from '../../Components/Modal';
 import OwnerShell from '../../Components/OwnerShell';
 
@@ -28,7 +28,10 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
     const namaId = useId();
     const kodeUnikId = useId();
 
+    const copyTimerRef = useRef(null);
+
     const [copiedId, setCopiedId] = useState(null);
+    const [copyError, setCopyError] = useState(null);
     const [tableModalOpen, setTableModalOpen] = useState(false);
     const [editingTable, setEditingTable] = useState(null);
     const [isSlugManual, setIsSlugManual] = useState(false);
@@ -44,17 +47,36 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
 
     const isEditingTakeaway = editingTable?.tipe === 'takeaway';
 
-    async function handleCopyUrl(table) {
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(table.order_url);
+    useEffect(() => {
+        return () => {
+            if (copyTimerRef.current) {
+                clearTimeout(copyTimerRef.current);
             }
+        };
+    }, []);
+
+    async function handleCopyUrl(table) {
+        setCopyError(null);
+
+        if (copyTimerRef.current) {
+            clearTimeout(copyTimerRef.current);
+        }
+
+        if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+            setCopiedId(null);
+            setCopyError(`Salin otomatis tidak tersedia di browser ini. Salin tautan ${table.nama} secara manual.`);
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(table.order_url);
             setCopiedId(table.id);
-            setTimeout(() => {
+            copyTimerRef.current = setTimeout(() => {
                 setCopiedId((current) => (current === table.id ? null : current));
             }, 2000);
         } catch {
-            // Browser denied clipboard access in non-secure context
+            setCopiedId(null);
+            setCopyError(`Gagal menyalin tautan ${table.nama}. Salin tautan secara manual.`);
         }
     }
 
@@ -159,12 +181,31 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                         <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span>+ Tambah Meja Baru</span>
+                        <span>Tambah Meja Baru</span>
                     </button>
                 </>
             }
         >
             <Head title="Meja & Stiker QR" />
+
+            {copyError && (
+                <div
+                    role="alert"
+                    className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-warning-border bg-warning-tint px-4 py-3 text-xs font-medium text-warning-text"
+                >
+                    <div className="flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                        <span>{copyError}</span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={() => setCopyError(null)}
+                        className="min-h-11 shrink-0 rounded-lg px-2.5 text-xs font-semibold text-warning-text hover:bg-surface/60"
+                    >
+                        Tutup
+                    </button>
+                </div>
+            )}
 
             {/* Takeaway Counter Highlight Card */}
             {takeawayTable && (
@@ -261,7 +302,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                             Belum ada meja dine-in terdaftar
                         </p>
                         <p className="mt-1 text-xs text-ink-secondary">
-                            Klik tombol "+ Tambah Meja Baru" untuk membuat meja pertama dan QR Code otomatisnya.
+                            Klik tombol "Tambah Meja Baru" untuk membuat meja pertama dan QR Code otomatisnya.
                         </p>
                     </div>
                 ) : (
@@ -312,7 +353,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                                             <button
                                                 type="button"
                                                 onClick={() => handleCopyUrl(table)}
-                                                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
                                             >
                                                 {copiedId === table.id ? (
                                                     <Check className="h-3.5 w-3.5 text-success" strokeWidth={1.75} aria-hidden="true" />
@@ -324,7 +365,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
 
                                             <a
                                                 href={`/owner/tables/${table.id}/qr-svg`}
-                                                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
                                             >
                                                 <Download className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                 <span>SVG</span>
@@ -334,7 +375,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                                                 href={`/owner/tables/qr-sheet?table=${table.id}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1 rounded-lg border border-border-strong bg-surface px-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
                                             >
                                                 <Printer className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                 <span>Cetak</span>
@@ -345,7 +386,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                                             <button
                                                 type="button"
                                                 onClick={() => openEditTable(table)}
-                                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle"
                                             >
                                                 <Edit3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                 <span>Edit</span>
@@ -360,7 +401,7 @@ export default function Tables({ takeawayTable = null, dineInTables = [], storeN
                                                         ? 'Meja sudah memiliki riwayat pesanan dan tidak dapat dihapus'
                                                         : `Hapus ${table.nama}`
                                                 }
-                                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-danger-text hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-[0.40]"
+                                                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-danger-text hover:bg-danger-tint disabled:cursor-not-allowed disabled:opacity-[0.40]"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                 <span>Hapus</span>

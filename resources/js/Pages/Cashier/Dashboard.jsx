@@ -352,8 +352,8 @@ export default function Dashboard({
     const [loggingOut, setLoggingOut] = useState(false);
 
     const clockOffsetRef = useRef(0);
-    const pollInFlightRef = useRef(false);
-    const pendingPollRef = useRef(false);
+    const activePollPromiseRef = useRef(null);
+    const pendingPollPromiseRef = useRef(null);
     const mountedRef = useRef(true);
     const hasInitializedPaidIdsRef = useRef(false);
     const knownPaidIdsRef = useRef(new Set());
@@ -474,75 +474,97 @@ export default function Dashboard({
         setQueues(nextQueues);
     }, []);
 
-    const refreshPoll = useCallback(async ({ force = false } = {}) => {
-        if (pollInFlightRef.current) {
-            if (force) {
-                pendingPollRef.current = true;
-            }
-            return;
-        }
+    const executePoll = useCallback(() => {
+        const pollPromise = (async () => {
+            setIsPolling(true);
 
-        pollInFlightRef.current = true;
-        setIsPolling(true);
+            try {
+                const response = await window.axios.get('/kasir/poll', {
+                    headers: { Accept: 'application/json' },
+                });
 
-        try {
-            const response = await window.axios.get('/kasir/poll', {
-                headers: { Accept: 'application/json' },
-            });
+                if (!mountedRef.current) {
+                    return;
+                }
 
-            if (!mountedRef.current) {
-                return;
-            }
+                setPollError(null);
 
-            setPollError(null);
-
-            if (Object.prototype.hasOwnProperty.call(response.data || {}, 'active_cashier_name')) {
-                setActiveCashierName(response.data.active_cashier_name);
-            }
-            if (response.data?.queues) {
-                applyPolledQueues(response.data.queues);
-            }
-            const availabilityMap = response.data?.menu_availability;
-            if (availabilityMap && typeof availabilityMap === 'object' && !Array.isArray(availabilityMap)) {
-                setMenuItemsState((prev) =>
-                    prev.map((item) => {
-                        const key = String(item.id);
-                        if (!Object.prototype.hasOwnProperty.call(availabilityMap, key)) {
-                            return item;
-                        }
-                        const nextAvailable = Boolean(availabilityMap[key]);
-                        return item.is_available === nextAvailable
-                            ? item
-                            : { ...item, is_available: nextAvailable };
-                    })
-                );
-            }
-            if (response.data?.server_now) {
-                setLastSyncedAt(response.data.server_now);
-                const parsed = Date.parse(response.data.server_now);
-                if (!Number.isNaN(parsed)) {
-                    clockOffsetRef.current = parsed - Date.now();
-                    setNowMs(Date.now() + clockOffsetRef.current);
+                if (Object.prototype.hasOwnProperty.call(response.data || {}, 'active_cashier_name')) {
+                    setActiveCashierName(response.data.active_cashier_name);
+                }
+                if (response.data?.queues) {
+                    applyPolledQueues(response.data.queues);
+                }
+                const availabilityMap = response.data?.menu_availability;
+                if (availabilityMap && typeof availabilityMap === 'object' && !Array.isArray(availabilityMap)) {
+                    setMenuItemsState((prev) =>
+                        prev.map((item) => {
+                            const key = String(item.id);
+                            if (!Object.prototype.hasOwnProperty.call(availabilityMap, key)) {
+                                return item;
+                            }
+                            const nextAvailable = Boolean(availabilityMap[key]);
+                            return item.is_available === nextAvailable
+                                ? item
+                                : { ...item, is_available: nextAvailable };
+                        })
+                    );
+                }
+                if (response.data?.server_now) {
+                    setLastSyncedAt(response.data.server_now);
+                    const parsed = Date.parse(response.data.server_now);
+                    if (!Number.isNaN(parsed)) {
+                        clockOffsetRef.current = parsed - Date.now();
+                        setNowMs(Date.now() + clockOffsetRef.current);
+                    }
+                }
+            } catch {
+                // Keep existing queue state visible on transient network failure
+                if (mountedRef.current) {
+                    setPollError('Koneksi ke server terganggu — mencoba menyinkronkan antrian secara otomatis...');
+                }
+            } finally {
+                activePollPromiseRef.current = null;
+                if (mountedRef.current && !pendingPollPromiseRef.current) {
+                    setIsPolling(false);
                 }
             }
-        } catch {
-            // Keep existing queue state visible on transient network failure
-            if (mountedRef.current) {
-                setPollError('Koneksi ke server terganggu — mencoba menyinkronkan antrian secara otomatis...');
-            }
-        } finally {
-            pollInFlightRef.current = false;
-            if (mountedRef.current) {
-                setIsPolling(false);
-                if (pendingPollRef.current) {
-                    pendingPollRef.current = false;
-                    void refreshPoll({ force: false });
-                }
-            } else {
-                pendingPollRef.current = false;
-            }
-        }
+        })();
+
+        activePollPromiseRef.current = pollPromise;
+        return pollPromise;
     }, [applyPolledQueues]);
+
+    const refreshPoll = useCallback(
+        ({ force = false } = {}) => {
+            if (activePollPromiseRef.current) {
+                if (!force) {
+                    return activePollPromiseRef.current;
+                }
+
+                if (!pendingPollPromiseRef.current) {
+                    pendingPollPromiseRef.current = activePollPromiseRef.current
+                        .catch(() => {})
+                        .then(() => {
+                            pendingPollPromiseRef.current = null;
+                            if (!mountedRef.current) {
+                                return undefined;
+                            }
+                            return executePoll();
+                        });
+                }
+
+                return pendingPollPromiseRef.current;
+            }
+
+            if (pendingPollPromiseRef.current) {
+                return pendingPollPromiseRef.current;
+            }
+
+            return executePoll();
+        },
+        [executePoll]
+    );
 
     useEffect(() => {
         const intervalId = setInterval(() => {

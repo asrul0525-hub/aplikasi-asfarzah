@@ -85,7 +85,7 @@ class CashierExpenseService
         return Expense::query()
             ->with('category')
             ->where('source', ExpenseSource::CashierDrawer)
-            ->whereDate('expense_date', $targetDate)
+            ->where('expense_date', $targetDate)
             ->orderByDesc('created_at')
             ->orderByDesc('id')
             ->get();

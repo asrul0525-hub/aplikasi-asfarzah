@@ -604,7 +604,7 @@ export default function Closing({
                                                     clearErrors('actual_cash_counted');
                                                     scheduleAnnouncement('');
                                                 }}
-                                                className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface px-3 text-xs font-bold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                                                className="inline-flex min-h-12 items-center rounded-lg border border-border-strong bg-surface px-3 text-xs font-bold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
                                             >
                                                 Sesuai Tunai Seharusnya
                                             </button>

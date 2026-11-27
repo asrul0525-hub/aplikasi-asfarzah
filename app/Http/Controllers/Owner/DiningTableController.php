@@ -100,7 +100,7 @@ class DiningTableController extends Controller
         $requestedTableId = $request->query('table');
 
         if ($requestedTableId !== null && $requestedTableId !== '') {
-            if (! ctype_digit((string) $requestedTableId)) {
+            if (! is_scalar($requestedTableId) || ! ctype_digit((string) $requestedTableId)) {
                 abort(404);
             }
 

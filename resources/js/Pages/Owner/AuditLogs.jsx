@@ -8,7 +8,7 @@ import { formatDateTimeWib, formatQueueNumber } from '../../lib/formatters';
 const KIND_FILTERS = [
     { key: 'all', label: 'Semua Aktivitas' },
     { key: 'order_audit', label: 'Audit Pesanan & Kasir' },
-    { key: 'cashier_duty', label: 'Pergantian Kasir Jaga' },
+    { key: 'cashier_duty', label: 'Shift Kasir Jaga' },
 ];
 
 function getActionBadgeClass(action) {
@@ -32,7 +32,13 @@ function getActionBadgeClass(action) {
     }
 }
 
-export default function AuditLogs({ logs = [], availableActions = [], filters = {} }) {
+export default function AuditLogs({
+    logs = [],
+    totalCount = null,
+    truncated = false,
+    availableActions = [],
+    filters = {},
+}) {
     const tableHeadingId = useId();
     const actionSelectId = useId();
 
@@ -114,12 +120,28 @@ export default function AuditLogs({ logs = [], availableActions = [], filters = 
                 </OwnerDateRangeBar>
 
                 <section className="rounded-xl border border-border bg-surface p-5">
-                    <div className="flex items-center gap-2">
-                        <History className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
-                        <h2 id={tableHeadingId} className="text-base font-bold text-ink">
-                            Linimasa Aktivitas ({logs.length})
-                        </h2>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                            <History className="h-4 w-4 text-brand" strokeWidth={1.75} aria-hidden="true" />
+                            <h2 id={tableHeadingId} className="text-base font-bold text-ink">
+                                Linimasa Aktivitas ({logs.length})
+                            </h2>
+                        </div>
+                        {truncated && (
+                            <span className="inline-flex items-center rounded-full bg-warning-tint px-2.5 py-0.5 text-xs font-semibold tabular-nums text-warning-text">
+                                {logs.length} terbaru dari {totalCount ?? logs.length}
+                            </span>
+                        )}
                     </div>
+
+                    {truncated && (
+                        <p
+                            role="status"
+                            className="mt-3 rounded-lg border border-warning-border bg-warning-tint px-3.5 py-2.5 text-xs font-medium text-warning-text"
+                        >
+                            Menampilkan {logs.length} aktivitas terbaru dari total {totalCount ?? logs.length} catatan pada filter ini. Persempit rentang tanggal atau pilih jenis aksi tertentu untuk melihat catatan sebelumnya.
+                        </p>
+                    )}
 
                     {logs.length === 0 ? (
                         <div className="mt-4 rounded-lg border border-border bg-canvas p-8 text-center">

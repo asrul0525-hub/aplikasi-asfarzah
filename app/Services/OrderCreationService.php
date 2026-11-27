@@ -57,9 +57,8 @@ class OrderCreationService
             }
 
             $menuIds = collect($items)
-                ->pluck('menu_item_id')
-                ->filter(static fn (mixed $id): bool => is_numeric($id))
-                ->map(static fn (mixed $id): int => (int) $id)
+                ->map(fn (mixed $item): ?int => is_array($item) ? $this->parsePositiveInt($item['menu_item_id'] ?? null) : null)
+                ->filter(static fn (?int $id): bool => $id !== null)
                 ->unique()
                 ->values();
 
@@ -73,10 +72,8 @@ class OrderCreationService
             $itemSnapshots = [];
 
             foreach ($items as $item) {
-                $menuId = isset($item['menu_item_id']) && is_numeric($item['menu_item_id'])
-                    ? (int) $item['menu_item_id']
-                    : 0;
-                $menu = $menus->get($menuId);
+                $menuId = is_array($item) ? $this->parsePositiveInt($item['menu_item_id'] ?? null) : null;
+                $menu = $menuId !== null ? $menus->get($menuId) : null;
 
                 if (! $menu) {
                     throw ValidationException::withMessages([
@@ -90,8 +87,8 @@ class OrderCreationService
                     ]);
                 }
 
-                $qty = isset($item['quantity']) && is_numeric($item['quantity']) ? (int) $item['quantity'] : 0;
-                if ($qty < 1) {
+                $qty = $this->parsePositiveInt($item['quantity'] ?? null);
+                if ($qty === null) {
                     throw ValidationException::withMessages([
                         'items' => "Jumlah pesanan untuk \"{$menu->name}\" minimal 1 porsi.",
                     ]);
@@ -250,6 +247,21 @@ class OrderCreationService
         }
 
         return $order->fresh(['diningTable', 'items', 'latestPayment']);
+    }
+
+    private function parsePositiveInt(mixed $value): ?int
+    {
+        if (is_int($value)) {
+            return $value >= 1 ? $value : null;
+        }
+
+        if (is_string($value) && ctype_digit($value)) {
+            $parsed = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+            return $parsed !== false ? $parsed : null;
+        }
+
+        return null;
     }
 
     private function generateUniquePublicToken(): string

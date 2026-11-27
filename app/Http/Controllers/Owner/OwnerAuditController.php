@@ -12,6 +12,8 @@ use Inertia\Response;
 
 class OwnerAuditController extends Controller
 {
+    private const MAX_ENTRIES = 300;
+
     private const ACTION_LABELS = [
         'cashier_duty_started' => 'Mulai Shift Kasir Jaga',
         'cashier_duty_switched' => 'Pergantian Kasir Jaga',
@@ -48,17 +50,26 @@ class OwnerAuditController extends Controller
 
         $timezone = (string) config('app.timezone', 'Asia/Jakarta');
         $entries = [];
+        $totalCount = 0;
 
         if ($kind === 'all' || $kind === 'order_audit') {
-            $auditQuery = OrderAuditLog::query()
-                ->with(['order:id,order_code,queue_number', 'actor:id,name'])
+            $auditBaseQuery = OrderAuditLog::query()
                 ->whereBetween('created_at', [$range['from'], $range['to']]);
 
             if ($actionFilter !== 'all') {
-                $auditQuery->where('action', $actionFilter);
+                $auditBaseQuery->where('action', $actionFilter);
             }
 
-            foreach ($auditQuery->get() as $log) {
+            $totalCount += (clone $auditBaseQuery)->count();
+
+            $auditLogs = $auditBaseQuery
+                ->with(['order:id,order_code,queue_number', 'actor:id,name'])
+                ->orderByDesc('created_at')
+                ->orderByDesc('id')
+                ->limit(self::MAX_ENTRIES)
+                ->get();
+
+            foreach ($auditLogs as $log) {
                 $entries[] = [
                     'id' => 'audit-'.$log->id,
                     'kind' => 'order_audit',
@@ -80,9 +91,16 @@ class OwnerAuditController extends Controller
         if (($kind === 'all' || $kind === 'cashier_duty')
             && ($actionFilter === 'all' || $actionFilter === 'cashier_duty_started')
         ) {
-            $dutyLogs = CashierDutyLog::query()
+            $dutyBaseQuery = CashierDutyLog::query()
+                ->whereBetween('started_at', [$range['from'], $range['to']]);
+
+            $totalCount += (clone $dutyBaseQuery)->count();
+
+            $dutyLogs = $dutyBaseQuery
                 ->with('user:id,name')
-                ->whereBetween('started_at', [$range['from'], $range['to']])
+                ->orderByDesc('started_at')
+                ->orderByDesc('id')
+                ->limit(self::MAX_ENTRIES)
                 ->get();
 
             foreach ($dutyLogs as $duty) {
@@ -128,7 +146,9 @@ class OwnerAuditController extends Controller
             unset($entry['sort_ts'], $entry['sort_id']);
 
             return $entry;
-        }, array_slice($entries, 0, 300));
+        }, array_slice($entries, 0, self::MAX_ENTRIES));
+
+        $truncated = $totalCount > count($logs);
 
         $distinctAuditActions = OrderAuditLog::query()
             ->whereBetween('created_at', [$range['from'], $range['to']])
@@ -148,6 +168,8 @@ class OwnerAuditController extends Controller
 
         return Inertia::render('Owner/AuditLogs', [
             'logs' => $logs,
+            'totalCount' => $totalCount,
+            'truncated' => $truncated,
             'availableActions' => $availableActions,
             'filters' => [
                 'from' => $range['from_str'],

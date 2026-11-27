@@ -193,6 +193,10 @@ class MidtransAndQueueNumberTest extends TestCase
                     'status_message' => 'Internal Server Error',
                 ], 500)
                 ->push([
+                    'status_code' => ['nested' => 502],
+                    'status_message' => ['error' => 'gateway_unavailable'],
+                ], 502)
+                ->push([
                     'status_code' => '500',
                     'status_message' => 'Internal Server Error',
                 ], 500),
@@ -247,6 +251,16 @@ class MidtransAndQueueNumberTest extends TestCase
             $threwHttp500 = true;
         }
         $this->assertTrue($threwHttp500, 'Expected RuntimeException when Midtrans returns HTTP 500');
+
+        // Non-scalar status_code / status_message payload must throw cleanly without array-to-string warnings
+        $structuredErrorMessage = '';
+        try {
+            $midtransService->createQrisCharge($order);
+        } catch (\RuntimeException $e) {
+            $structuredErrorMessage = $e->getMessage();
+        }
+        $this->assertStringContainsString('(502):', $structuredErrorMessage);
+        $this->assertStringContainsString('gateway_unavailable', $structuredErrorMessage);
 
         // OrderCreationService::createOrder() must remain resilient if Midtrans HTTP charge fails
         /** @var OrderCreationService $orderCreationService */

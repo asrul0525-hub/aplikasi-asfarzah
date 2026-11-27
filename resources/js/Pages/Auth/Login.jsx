@@ -29,6 +29,7 @@ export default function Login() {
         return () => {
             if (announceTimerRef.current) {
                 clearTimeout(announceTimerRef.current);
+                announceTimerRef.current = null;
             }
         };
     }, []);
@@ -57,12 +58,14 @@ export default function Login() {
     function scheduleAnnouncement(message) {
         if (announceTimerRef.current) {
             clearTimeout(announceTimerRef.current);
+            announceTimerRef.current = null;
         }
         setLiveAnnouncement('');
         if (!message) {
             return;
         }
         announceTimerRef.current = setTimeout(() => {
+            announceTimerRef.current = null;
             setLiveAnnouncement(message);
         }, 350);
     }
@@ -75,6 +78,10 @@ export default function Login() {
             const nextError = validateField(field, value);
             setClientErrors((prev) => ({ ...prev, [field]: nextError }));
             if (!nextError) {
+                if (announceTimerRef.current) {
+                    clearTimeout(announceTimerRef.current);
+                    announceTimerRef.current = null;
+                }
                 setLiveAnnouncement('');
             }
         }
@@ -94,6 +101,12 @@ export default function Login() {
 
     function handleSubmit(event) {
         event.preventDefault();
+
+        if (announceTimerRef.current) {
+            clearTimeout(announceTimerRef.current);
+            announceTimerRef.current = null;
+        }
+        setLiveAnnouncement('');
 
         const nextEmailError = validateField('email', data.email);
         const nextPasswordError = validateField('password', data.password);

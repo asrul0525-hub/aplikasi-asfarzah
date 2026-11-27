@@ -23,10 +23,12 @@ export default function Menus({ categories = [], menuItems = [] }) {
     const searchId = useId();
     const categoryNameId = useId();
     const categorySortId = useId();
+    const categorySortErrorId = useId();
     const menuCategoryId = useId();
     const menuNameId = useId();
     const menuPriceId = useId();
     const menuDescId = useId();
+    const menuDescErrorId = useId();
     const menuImageId = useId();
 
     const [searchQuery, setSearchQuery] = useState('');
@@ -277,7 +279,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                     >
                         <Tag className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span>+ Tambah Kategori</span>
+                        <span>Tambah Kategori</span>
                     </button>
                     <button
                         type="button"
@@ -291,7 +293,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                         className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
                     >
                         <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                        <span>+ Tambah Menu</span>
+                        <span>Tambah Menu</span>
                     </button>
                 </>
             }
@@ -353,7 +355,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                             type="button"
                                             onClick={() => openEditCategory(category)}
                                             aria-label={`Edit kategori ${category.name}`}
-                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                                         >
                                             <Edit3 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                                         </button>
@@ -369,7 +371,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                                     : `Hapus kategori ${category.name}`
                                             }
                                             aria-label={`Hapus kategori ${category.name}`}
-                                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.40]"
+                                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-danger-tint hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.40]"
                                         >
                                             <Trash2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                                         </button>
@@ -413,7 +415,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                     <button
                         type="button"
                         onClick={() => setSelectedCategoryId('all')}
-                        className={`min-h-10 rounded-full px-3.5 text-xs font-semibold transition-colors ${
+                        className={`min-h-11 rounded-full px-3.5 text-xs font-semibold transition-colors ${
                             selectedCategoryId === 'all'
                                 ? 'bg-brand text-white'
                                 : 'border border-border bg-surface text-ink-secondary hover:text-ink'
@@ -427,7 +429,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                             key={category.id}
                             type="button"
                             onClick={() => setSelectedCategoryId(category.id)}
-                            className={`min-h-10 rounded-full px-3.5 text-xs font-semibold tabular-nums transition-colors ${
+                            className={`min-h-11 rounded-full px-3.5 text-xs font-semibold tabular-nums transition-colors ${
                                 Number(selectedCategoryId) === Number(category.id)
                                     ? 'bg-brand text-white'
                                     : 'border border-border bg-surface text-ink-secondary hover:text-ink'
@@ -514,7 +516,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                                     type="button"
                                                     onClick={() => handleToggleAvailability(item)}
                                                     aria-pressed={item.is_available}
-                                                    className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
                                                         item.is_available
                                                             ? 'bg-success-tint text-success-text hover:opacity-90'
                                                             : 'bg-danger-tint text-danger-text hover:opacity-90'
@@ -544,7 +546,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                                     <button
                                                         type="button"
                                                         onClick={() => openEditMenu(item)}
-                                                        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle"
+                                                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-ink hover:bg-surface-subtle"
                                                     >
                                                         <Edit3 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                         <span>Edit</span>
@@ -555,7 +557,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                                             setDeleteTarget({ type: 'menu', item })
                                                         }
                                                         aria-label={`Hapus menu ${item.name}`}
-                                                        className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-danger-text hover:bg-danger-tint"
+                                                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border-strong bg-surface px-3 text-xs font-semibold text-danger-text hover:bg-danger-tint"
                                                     >
                                                         <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                                                         <span>Hapus</span>
@@ -704,8 +706,21 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                 categoryForm.setData('sort_order', e.target.value);
                                 categoryForm.clearErrors('sort_order');
                             }}
-                            className="mt-1.5 block min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3.5 text-sm tabular-nums text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            aria-invalid={Boolean(categoryForm.errors.sort_order)}
+                            aria-describedby={categoryForm.errors.sort_order ? categorySortErrorId : undefined}
+                            className={`mt-1.5 block min-h-11 w-full rounded-lg border bg-surface px-3.5 text-sm tabular-nums text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                categoryForm.errors.sort_order ? 'border-danger' : 'border-border-strong'
+                            }`}
                         />
+                        {categoryForm.errors.sort_order && (
+                            <p
+                                id={categorySortErrorId}
+                                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger-text"
+                            >
+                                <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span>{categoryForm.errors.sort_order}</span>
+                            </p>
+                        )}
                     </div>
 
                     <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm font-medium text-ink">
@@ -852,8 +867,21 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                 menuForm.clearErrors('description');
                             }}
                             placeholder="Contoh: Porsi hangat dengan telur mata sapi dan acar timun."
-                            className="mt-1.5 block w-full rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                            aria-invalid={Boolean(menuForm.errors.description)}
+                            aria-describedby={menuForm.errors.description ? menuDescErrorId : undefined}
+                            className={`mt-1.5 block w-full rounded-lg border bg-surface px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                menuForm.errors.description ? 'border-danger' : 'border-border-strong'
+                            }`}
                         />
+                        {menuForm.errors.description && (
+                            <p
+                                id={menuDescErrorId}
+                                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger-text"
+                            >
+                                <AlertCircle className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span>{menuForm.errors.description}</span>
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -879,7 +907,7 @@ export default function Menus({ categories = [], menuItems = [] }) {
                                     type="file"
                                     accept="image/jpeg,image/png,image/webp"
                                     onChange={handleImageChange}
-                                    className="block w-full text-xs text-ink-secondary file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-lg file:border file:border-border-strong file:bg-surface file:px-3 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-subtle"
+                                    className="block w-full text-xs text-ink-secondary file:mr-3 file:min-h-11 file:cursor-pointer file:rounded-lg file:border file:border-border-strong file:bg-surface file:px-3 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-subtle"
                                 />
 
                                 {editingItem?.image_url && !menuForm.data.image && (

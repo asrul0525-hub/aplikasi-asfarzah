@@ -42,6 +42,8 @@ export default function OrderStatus({
     const [store, setStore] = useState(initialStore);
     const clockOffsetRef = useRef(0);
     const pollInFlightRef = useRef(false);
+    const mountedRef = useRef(true);
+    const orderCodeCopyTimerRef = useRef(null);
     const qrCopyTimerRef = useRef(null);
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [isPolling, setIsPolling] = useState(false);
@@ -61,7 +63,12 @@ export default function OrderStatus({
     }, [initialOrder, initialStore]);
 
     useEffect(() => {
+        mountedRef.current = true;
         return () => {
+            mountedRef.current = false;
+            if (orderCodeCopyTimerRef.current) {
+                clearTimeout(orderCodeCopyTimerRef.current);
+            }
             if (qrCopyTimerRef.current) {
                 clearTimeout(qrCopyTimerRef.current);
             }
@@ -98,6 +105,10 @@ export default function OrderStatus({
                 headers: { Accept: 'application/json' },
             });
 
+            if (!mountedRef.current) {
+                return;
+            }
+
             if (response.data?.order) {
                 setOrder(response.data.order);
             }
@@ -114,10 +125,14 @@ export default function OrderStatus({
             setPollFailed(false);
         } catch {
             // Keep existing status visible when temporary network issue occurs
-            setPollFailed(true);
+            if (mountedRef.current) {
+                setPollFailed(true);
+            }
         } finally {
             pollInFlightRef.current = false;
-            setIsPolling(false);
+            if (mountedRef.current) {
+                setIsPolling(false);
+            }
         }
     }, [order?.public_token]);
 
@@ -140,18 +155,33 @@ export default function OrderStatus({
             return;
         }
 
+        if (orderCodeCopyTimerRef.current) {
+            clearTimeout(orderCodeCopyTimerRef.current);
+        }
+
         if (!navigator.clipboard?.writeText) {
+            setCopied(false);
             setClipboardUnavailable(true);
             return;
         }
 
         try {
             await navigator.clipboard.writeText(order.order_code);
+            if (!mountedRef.current) {
+                return;
+            }
             setClipboardUnavailable(false);
             setCopied(true);
-            setTimeout(() => setCopied(false), 2000);
+            orderCodeCopyTimerRef.current = setTimeout(() => {
+                if (mountedRef.current) {
+                    setCopied(false);
+                }
+            }, 2000);
         } catch {
-            setClipboardUnavailable(true);
+            if (mountedRef.current) {
+                setCopied(false);
+                setClipboardUnavailable(true);
+            }
         }
     }
 
@@ -173,12 +203,21 @@ export default function OrderStatus({
 
         try {
             await navigator.clipboard.writeText(qrString);
+            if (!mountedRef.current) {
+                return;
+            }
             setQrCopyUnavailable(false);
             setQrCopied(true);
-            qrCopyTimerRef.current = setTimeout(() => setQrCopied(false), 2000);
+            qrCopyTimerRef.current = setTimeout(() => {
+                if (mountedRef.current) {
+                    setQrCopied(false);
+                }
+            }, 2000);
         } catch {
-            setQrCopied(false);
-            setQrCopyUnavailable(true);
+            if (mountedRef.current) {
+                setQrCopied(false);
+                setQrCopyUnavailable(true);
+            }
         }
     }
 
@@ -198,6 +237,10 @@ export default function OrderStatus({
                 { headers: { Accept: 'application/json' } }
             );
 
+            if (!mountedRef.current) {
+                return;
+            }
+
             if (response.data?.order) {
                 setOrder(response.data.order);
             }
@@ -205,6 +248,10 @@ export default function OrderStatus({
                 setActionMessage(response.data.message);
             }
         } catch (error) {
+            if (!mountedRef.current) {
+                return;
+            }
+
             const validationErrors = error?.response?.data?.errors;
             const firstError = validationErrors
                 ? Object.values(validationErrors).flat()[0]
@@ -212,7 +259,9 @@ export default function OrderStatus({
 
             setActionError(firstError || 'Terjadi kendala. Silakan coba muat ulang status pesanan.');
         } finally {
-            setActionLoading(null);
+            if (mountedRef.current) {
+                setActionLoading(null);
+            }
         }
     }
 

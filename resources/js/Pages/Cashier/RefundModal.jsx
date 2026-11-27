@@ -621,7 +621,7 @@ export default function RefundModal({
                                         setReasonError(null);
                                         setErrorMessage(null);
                                     }}
-                                    className={`min-h-11 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+                                    className={`min-h-11 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48] ${
                                         reason.trim() === preset
                                             ? 'border-brand bg-brand-soft text-brand-soft-text'
                                             : 'border-border-strong bg-surface text-ink-secondary hover:bg-surface-subtle hover:text-ink'
@@ -638,6 +638,7 @@ export default function RefundModal({
                             name="reason"
                             rows={2}
                             required
+                            disabled={submitting}
                             maxLength={500}
                             value={reason}
                             aria-invalid={reasonError ? 'true' : 'false'}
@@ -652,7 +653,7 @@ export default function RefundModal({
                             }}
                             onBlur={handleReasonBlur}
                             placeholder="Tuliskan alasan pembatalan atau refund pesanan..."
-                            className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 ${
+                            className={`w-full rounded-lg border bg-surface px-3.5 py-2.5 text-sm font-medium text-ink placeholder:text-ink-muted focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-[0.48] ${
                                 reasonError
                                     ? 'border-danger focus:border-danger focus:ring-danger/20'
                                     : 'border-border-strong focus:border-brand focus:ring-brand/20'
