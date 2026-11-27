@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Cashier\CashierDutyController;
 use App\Http\Controllers\Cashier\CashierManualOrderController;
+use App\Http\Controllers\Cashier\CashierMenuAvailabilityController;
+use App\Http\Controllers\Cashier\CashierPrintController;
 use App\Http\Controllers\Cashier\CashierQueueController;
 use App\Http\Controllers\Customer\CustomerOrderController;
 use App\Http\Controllers\Customer\OrderStatusController;
@@ -47,7 +49,12 @@ Route::middleware('auth')->group(function () {
             Route::post('/duty-name', [CashierDutyController::class, 'store'])->name('duty-name.store');
             Route::post('/orders/{order}/confirm-cash', [CashierManualOrderController::class, 'confirmCash'])->name('orders.confirm-cash');
             Route::post('/orders/{order}/fallback-non-cash', [CashierManualOrderController::class, 'confirmFallbackNonCash'])->name('orders.fallback-non-cash');
+            Route::post('/orders/{order}/print-kitchen', [CashierPrintController::class, 'printKitchen'])->name('orders.print-kitchen');
+            Route::post('/orders/{order}/reprint-kitchen', [CashierPrintController::class, 'reprintKitchen'])->name('orders.reprint-kitchen');
+            Route::get('/orders/{order}/customer-receipt', [CashierPrintController::class, 'customerReceipt'])->name('orders.customer-receipt');
+            Route::post('/orders/{order}/mark-served', [CashierPrintController::class, 'markServed'])->name('orders.mark-served');
             Route::post('/manual-orders', [CashierManualOrderController::class, 'store'])->name('manual-orders.store');
+            Route::patch('/menus/{menuItem}/toggle-availability', [CashierMenuAvailabilityController::class, 'toggle'])->name('menus.toggle-availability');
         });
 
     Route::middleware('role.owner')

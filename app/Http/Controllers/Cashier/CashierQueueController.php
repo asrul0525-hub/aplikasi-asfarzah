@@ -118,10 +118,17 @@ class CashierQueueController extends Controller
 
     public function poll(Request $request): JsonResponse
     {
+        $menuAvailability = MenuItem::query()
+            ->where('is_active', true)
+            ->pluck('is_available', 'id')
+            ->map(static fn (mixed $available): bool => (bool) $available)
+            ->all();
+
         return response()
             ->json([
                 'active_cashier_name' => $this->cashierDutyService->getActiveCashierName($request),
                 'queues' => $this->buildQueuesPayload(),
+                'menu_availability' => (object) $menuAvailability,
                 'server_now' => now()->toIso8601String(),
             ])
             ->header('Cache-Control', 'no-store, private');

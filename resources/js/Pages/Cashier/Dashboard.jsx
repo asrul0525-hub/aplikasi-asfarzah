@@ -3,13 +3,16 @@ import {
     AlertCircle,
     AlertTriangle,
     ArrowLeftRight,
+    Ban,
     Banknote,
     CheckCircle2,
     Clock,
     Eye,
+    FileText,
     History,
     LogOut,
     Plus,
+    Printer,
     QrCode,
     RefreshCw,
     ShoppingBag,
@@ -20,6 +23,7 @@ import {
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import AudioAlertToggle, { playNewOrderChime } from '../../Components/AudioAlertToggle';
 import Modal from '../../Components/Modal';
+import ReceiptPreviewModal from '../../Components/ReceiptPreviewModal';
 import {
     computeElapsedMinutes,
     formatCountdown,
@@ -30,7 +34,9 @@ import {
     getDelayLevel,
     getPaymentMethodLabel,
 } from '../../lib/formatters';
+import { sendToRawbt } from '../../lib/rawbt';
 import ManualOrderModal from './ManualOrderModal';
+import MenuAvailabilityModal from './MenuAvailabilityModal';
 
 const POLL_INTERVAL_MS = 4000;
 const FALLBACK_CHANNELS = ['Transfer BCA', 'EDC', 'QRIS Statis'];
@@ -74,7 +80,24 @@ function formatLocationLabel(order) {
     return order.table_name || order.table_code || 'MEJA';
 }
 
-function ActiveQueueCard({ order, nowMs, yellowMinutes, redMinutes }) {
+function extractAxiosErrorMessage(error, fallbackMessage) {
+    const errors = error?.response?.data?.errors;
+    const firstError = errors ? Object.values(errors).flat()[0] : error?.response?.data?.message;
+    return firstError || fallbackMessage;
+}
+
+function ActiveQueueCard({
+    order,
+    nowMs,
+    yellowMinutes,
+    redMinutes,
+    activeCashierName,
+    busyAction,
+    onPrintKitchen,
+    onReprintKitchen,
+    onOpenReceipt,
+    onMarkServed,
+}) {
     const elapsedMinutes = computeElapsedMinutes(order.paid_at, nowMs);
     const delayLevel = getDelayLevel(elapsedMinutes, yellowMinutes, redMinutes);
     const hasCustomerDelayFlag = Boolean(order.customer_delayed_flag_at);
@@ -92,6 +115,9 @@ function ActiveQueueCard({ order, nowMs, yellowMinutes, redMinutes }) {
     const paymentMethod = order.payment?.method;
     const paymentLabel = getPaymentMethodLabel(paymentMethod);
     const fallbackChannel = order.payment?.fallback_channel;
+    const isBusy = Boolean(busyAction);
+    const isPaidReady = order.status === 'DIBAYAR';
+    const isCooking = order.status === 'DICETAK_DAPUR';
 
     return (
         <article className={`rounded-xl border ${cardBorderClass} bg-surface p-4 space-y-3`}>
@@ -178,10 +204,71 @@ function ActiveQueueCard({ order, nowMs, yellowMinutes, redMinutes }) {
                         {order.cashier_name_snapshot || 'Mandiri QR'}
                     </strong>
                 </span>
-                <div className="flex items-center gap-3 tabular-nums">
+                <div className="flex flex-wrap items-center gap-3 tabular-nums">
                     <span>Lunas {formatTimeWib(order.paid_at)}</span>
+                    {order.printed_at && <span>Dicetak {formatTimeWib(order.printed_at)}</span>}
                     <span className="text-sm font-extrabold text-ink">{formatRupiah(order.net_amount)}</span>
                 </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                {isPaidReady && (
+                    <>
+                        <button
+                            type="button"
+                            disabled={!activeCashierName || isBusy}
+                            onClick={() => onPrintKitchen(order)}
+                            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-bold text-white transition-colors hover:bg-brand-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <Printer className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{busyAction === 'print' ? 'Mencetak...' : 'Cetak ke Dapur'}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onOpenReceipt(order)}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{busyAction === 'receipt' ? 'Memuat...' : 'Struk'}</span>
+                        </button>
+                    </>
+                )}
+
+                {isCooking && (
+                    <>
+                        <button
+                            type="button"
+                            disabled={!activeCashierName || isBusy}
+                            onClick={() => onMarkServed(order)}
+                            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-success px-4 text-sm font-bold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <CheckCircle2 className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{busyAction === 'serve' ? 'Menyimpan...' : 'Sudah Diantar'}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            disabled={!activeCashierName || isBusy}
+                            onClick={() => onReprintKitchen(order)}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <Printer className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{busyAction === 'reprint' ? 'Mencetak...' : 'Cetak Ulang'}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => onOpenReceipt(order)}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-border-strong bg-surface px-3.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>{busyAction === 'receipt' ? 'Memuat...' : 'Struk'}</span>
+                        </button>
+                    </>
+                )}
             </div>
         </article>
     );
@@ -207,6 +294,7 @@ export default function Dashboard({
     const [activeCashierName, setActiveCashierName] = useState(initialActiveCashierName);
     const [dutyHistory, setDutyHistory] = useState(initialDutyHistory);
     const [queues, setQueues] = useState(() => normalizeQueues(initialQueues));
+    const [menuItemsState, setMenuItemsState] = useState(menuItems);
     const [activeTab, setActiveTab] = useState('active');
     const [audioEnabled, setAudioEnabled] = useState(true);
     const [loggingOut, setLoggingOut] = useState(false);
@@ -229,6 +317,14 @@ export default function Dashboard({
 
     // Manual order modal state
     const [manualModalOpen, setManualModalOpen] = useState(false);
+
+    // Menu availability modal state
+    const [menuModalOpen, setMenuModalOpen] = useState(false);
+
+    // Receipt preview modal & backup last-printed receipt state
+    const [receiptPreview, setReceiptPreview] = useState(null);
+    const [lastPrintedReceipt, setLastPrintedReceipt] = useState(null);
+    const [orderActionBusy, setOrderActionBusy] = useState({});
 
     // Cash confirmation state (Menunggu Bayar tab)
     const [selectedCashOrderId, setSelectedCashOrderId] = useState(
@@ -262,6 +358,10 @@ export default function Dashboard({
     useEffect(() => {
         setDutyHistory(initialDutyHistory);
     }, [initialDutyHistory]);
+
+    useEffect(() => {
+        setMenuItemsState(menuItems);
+    }, [menuItems]);
 
     useEffect(() => {
         const normalized = normalizeQueues(initialQueues);
@@ -330,6 +430,21 @@ export default function Dashboard({
             if (response.data?.queues) {
                 applyPolledQueues(response.data.queues);
             }
+            const availabilityMap = response.data?.menu_availability;
+            if (availabilityMap && typeof availabilityMap === 'object' && !Array.isArray(availabilityMap)) {
+                setMenuItemsState((prev) =>
+                    prev.map((item) => {
+                        const key = String(item.id);
+                        if (!Object.prototype.hasOwnProperty.call(availabilityMap, key)) {
+                            return item;
+                        }
+                        const nextAvailable = Boolean(availabilityMap[key]);
+                        return item.is_available === nextAvailable
+                            ? item
+                            : { ...item, is_available: nextAvailable };
+                    })
+                );
+            }
             if (response.data?.server_now) {
                 setLastSyncedAt(response.data.server_now);
                 const parsed = Date.parse(response.data.server_now);
@@ -380,12 +495,18 @@ export default function Dashboard({
         return (
             queues.awaitingQris.find((order) => order.id === qrPreviewOrder.id) ||
             queues.paidReady.find((order) => order.id === qrPreviewOrder.id) ||
+            queues.cooking.find((order) => order.id === qrPreviewOrder.id) ||
             qrPreviewOrder
         );
-    }, [qrPreviewOrder, queues.awaitingQris, queues.paidReady]);
+    }, [qrPreviewOrder, queues.awaitingQris, queues.paidReady, queues.cooking]);
 
     useEffect(() => {
-        if (qrPreviewOrder && liveQrPreviewOrder?.status === 'DIBAYAR') {
+        if (
+            qrPreviewOrder &&
+            (liveQrPreviewOrder?.status === 'DIBAYAR' ||
+                liveQrPreviewOrder?.status === 'DICETAK_DAPUR')
+        ) {
+            setLastPrintedReceipt(null);
             setFeedbackMessage(
                 `Pembayaran QRIS ${liveQrPreviewOrder.order_code} lunas (${liveQrPreviewOrder.queue_label || formatQueueNumber(liveQrPreviewOrder.queue_number)}).`
             );
@@ -410,12 +531,18 @@ export default function Dashboard({
     const activeQueueCount = queues.paidReady.length + queues.cooking.length;
     const awaitingPaymentCount = queues.awaitingCash.length + queues.awaitingQris.length;
     const completedCount = queues.completedToday.length;
+    const soldOutMenuCount = useMemo(
+        () => menuItemsState.filter((item) => !item.is_available).length,
+        [menuItemsState]
+    );
 
     function closeAllModals() {
         setDutyModalOpen(false);
         setFallbackTargetOrder(null);
         setQrPreviewOrder(null);
         setManualModalOpen(false);
+        setMenuModalOpen(false);
+        setReceiptPreview(null);
     }
 
     function openDutyModal() {
@@ -433,6 +560,206 @@ export default function Dashboard({
     function openManualOrderModal() {
         closeAllModals();
         setManualModalOpen(true);
+    }
+
+    function openMenuAvailabilityModal() {
+        closeAllModals();
+        setMenuModalOpen(true);
+    }
+
+    function openReceiptPreviewModal(receipt) {
+        closeAllModals();
+        setReceiptPreview(receipt);
+    }
+
+    function setBusyForOrder(orderId, action) {
+        setOrderActionBusy((prev) => {
+            if (!action) {
+                const next = { ...prev };
+                delete next[orderId];
+                return next;
+            }
+            return { ...prev, [orderId]: action };
+        });
+    }
+
+    function buildReceiptPayload(order, data, defaults) {
+        const queueLabel = order.queue_label || formatQueueNumber(order.queue_number) || '';
+        return {
+            title: `${defaults.titlePrefix} ${queueLabel}`.trim(),
+            badgeLabel: defaults.badgeLabel,
+            badgeTone: defaults.badgeTone,
+            orderCode: data?.order?.order_code || order.order_code,
+            escpos_payload: data?.escpos_payload || '',
+            preview_text: data?.preview_text || '',
+        };
+    }
+
+    async function handlePrintKitchen(order) {
+        if (!activeCashierName) {
+            setFeedbackError('Isi Nama Kasir Jaga terlebih dahulu sebelum mencetak slip dapur.');
+            return;
+        }
+        if (orderActionBusy[order.id]) {
+            return;
+        }
+
+        setBusyForOrder(order.id, 'print');
+        setFeedbackError(null);
+
+        try {
+            const response = await window.axios.post(
+                `/kasir/orders/${order.id}/print-kitchen`,
+                {},
+                { headers: { Accept: 'application/json' } }
+            );
+
+            const receipt = buildReceiptPayload(order, response.data, {
+                titlePrefix: 'Slip Dapur',
+                badgeLabel: 'Cetakan Awal Dapur',
+                badgeTone: 'brand',
+            });
+
+            if (receipt.escpos_payload) {
+                sendToRawbt(receipt.escpos_payload);
+            }
+
+            setLastPrintedReceipt(receipt);
+            setFeedbackMessage(
+                response.data?.message || 'Slip dapur dikirim ke printer thermal RawBT.'
+            );
+            setFeedbackError(null);
+            await refreshPoll();
+        } catch (error) {
+            if (error?.response?.status === 409) {
+                setLastPrintedReceipt(null);
+                setFeedbackError(
+                    error?.response?.data?.message ||
+                        'Pesanan ini sudah dicetak ke dapur. Gunakan tombol "Cetak Ulang".'
+                );
+                await refreshPoll();
+            } else {
+                setFeedbackError(extractAxiosErrorMessage(error, 'Gagal mencetak slip ke dapur.'));
+            }
+        } finally {
+            setBusyForOrder(order.id, null);
+        }
+    }
+
+    async function handleReprintKitchen(order) {
+        if (!activeCashierName) {
+            setFeedbackError('Isi Nama Kasir Jaga terlebih dahulu sebelum mencetak ulang slip dapur.');
+            return;
+        }
+        if (orderActionBusy[order.id]) {
+            return;
+        }
+
+        setBusyForOrder(order.id, 'reprint');
+        setFeedbackError(null);
+
+        try {
+            const response = await window.axios.post(
+                `/kasir/orders/${order.id}/reprint-kitchen`,
+                {},
+                { headers: { Accept: 'application/json' } }
+            );
+
+            const receipt = buildReceiptPayload(order, response.data, {
+                titlePrefix: 'Cetak Ulang Dapur',
+                badgeLabel: 'Cetak Ulang',
+                badgeTone: 'warning',
+            });
+
+            if (receipt.escpos_payload) {
+                sendToRawbt(receipt.escpos_payload);
+            }
+
+            setLastPrintedReceipt(receipt);
+            setFeedbackMessage(
+                response.data?.message || 'Slip cetak ulang dapur dikirim ke printer thermal RawBT.'
+            );
+            setFeedbackError(null);
+            openReceiptPreviewModal(receipt);
+            await refreshPoll();
+        } catch (error) {
+            setFeedbackError(extractAxiosErrorMessage(error, 'Gagal mencetak ulang slip dapur.'));
+        } finally {
+            setBusyForOrder(order.id, null);
+        }
+    }
+
+    async function handleOpenCustomerReceipt(order) {
+        if (orderActionBusy[order.id]) {
+            return;
+        }
+
+        setBusyForOrder(order.id, 'receipt');
+        setFeedbackError(null);
+
+        try {
+            const response = await window.axios.get(
+                `/kasir/orders/${order.id}/customer-receipt`,
+                { headers: { Accept: 'application/json' } }
+            );
+
+            const receipt = buildReceiptPayload(order, response.data, {
+                titlePrefix: 'Struk Pelanggan',
+                badgeLabel: 'Struk Pelanggan',
+                badgeTone: 'info',
+            });
+
+            openReceiptPreviewModal(receipt);
+        } catch (error) {
+            setFeedbackError(extractAxiosErrorMessage(error, 'Gagal memuat struk pelanggan.'));
+        } finally {
+            setBusyForOrder(order.id, null);
+        }
+    }
+
+    async function handleMarkServed(order) {
+        if (!activeCashierName) {
+            setFeedbackError('Isi Nama Kasir Jaga terlebih dahulu sebelum menandai pesanan diantar.');
+            return;
+        }
+        if (orderActionBusy[order.id]) {
+            return;
+        }
+
+        setBusyForOrder(order.id, 'serve');
+        setFeedbackError(null);
+
+        try {
+            const response = await window.axios.post(
+                `/kasir/orders/${order.id}/mark-served`,
+                {},
+                { headers: { Accept: 'application/json' } }
+            );
+
+            setLastPrintedReceipt(null);
+            setFeedbackMessage(response.data?.message || 'Pesanan ditandai sudah diantar.');
+            setFeedbackError(null);
+            await refreshPoll();
+        } catch (error) {
+            setFeedbackError(extractAxiosErrorMessage(error, 'Gagal menandai pesanan sudah diantar.'));
+        } finally {
+            setBusyForOrder(order.id, null);
+        }
+    }
+
+    function handleMenuToggled(updatedMenu, message) {
+        setMenuItemsState((prev) =>
+            prev.map((item) =>
+                item.id === updatedMenu.id
+                    ? { ...item, is_available: Boolean(updatedMenu.is_available) }
+                    : item
+            )
+        );
+        if (message) {
+            setLastPrintedReceipt(null);
+            setFeedbackMessage(message);
+            setFeedbackError(null);
+        }
     }
 
     async function handleSwitchDutyName(event) {
@@ -473,6 +800,7 @@ export default function Dashboard({
                 });
             }
             if (response.data?.message) {
+                setLastPrintedReceipt(null);
                 setFeedbackMessage(response.data.message);
                 setFeedbackError(null);
             }
@@ -513,6 +841,7 @@ export default function Dashboard({
             );
 
             setCashReceivedInput('');
+            setLastPrintedReceipt(null);
             setFeedbackMessage(response.data?.message || 'Pembayaran tunai berhasil dikonfirmasi.');
             setFeedbackError(null);
             await refreshPoll();
@@ -554,6 +883,7 @@ export default function Dashboard({
                 { headers: { Accept: 'application/json' } }
             );
 
+            setLastPrintedReceipt(null);
             setFeedbackMessage(
                 response.data?.message || 'Pembayaran berhasil dialihkan ke Non-Tunai Cadangan.'
             );
@@ -672,6 +1002,20 @@ export default function Dashboard({
                             <span>+ Pesanan Manual</span>
                         </button>
 
+                        <button
+                            type="button"
+                            onClick={openMenuAvailabilityModal}
+                            className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        >
+                            <Ban className="h-4 w-4 text-danger-text" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Menu Habis</span>
+                            {soldOutMenuCount > 0 && (
+                                <span className="rounded-full bg-danger-tint px-2 py-0.5 text-xs font-bold text-danger-text tabular-nums">
+                                    {soldOutMenuCount}
+                                </span>
+                            )}
+                        </button>
+
                         {isOwner && (
                             <Link
                                 href="/owner/dashboard"
@@ -764,19 +1108,34 @@ export default function Dashboard({
                     <div
                         role="status"
                         aria-live="polite"
-                        className="flex items-center justify-between gap-3 rounded-xl border border-success/30 bg-success-tint px-4 py-3 text-sm font-semibold text-success-text"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-success/30 bg-success-tint px-4 py-3 text-sm font-semibold text-success-text"
                     >
                         <div className="flex items-center gap-2.5">
                             <CheckCircle2 className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <span>{feedbackMessage}</span>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setFeedbackMessage(null)}
-                            className="min-h-10 rounded-lg px-2.5 text-xs font-bold hover:bg-surface/60"
-                        >
-                            Tutup
-                        </button>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {lastPrintedReceipt && (
+                                <button
+                                    type="button"
+                                    onClick={() => openReceiptPreviewModal(lastPrintedReceipt)}
+                                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success/40 bg-surface px-3 text-xs font-bold text-success-text transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                                >
+                                    <Printer className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                    <span>Pratinjau Slip</span>
+                                </button>
+                            )}
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setFeedbackMessage(null);
+                                    setLastPrintedReceipt(null);
+                                }}
+                                className="min-h-11 rounded-lg px-2.5 text-xs font-bold hover:bg-surface/60"
+                            >
+                                Tutup
+                            </button>
+                        </div>
                     </div>
                 )}
 
@@ -834,6 +1193,12 @@ export default function Dashboard({
                                             nowMs={nowMs}
                                             yellowMinutes={yellowMinutes}
                                             redMinutes={redMinutes}
+                                            activeCashierName={activeCashierName}
+                                            busyAction={orderActionBusy[order.id] || null}
+                                            onPrintKitchen={handlePrintKitchen}
+                                            onReprintKitchen={handleReprintKitchen}
+                                            onOpenReceipt={handleOpenCustomerReceipt}
+                                            onMarkServed={handleMarkServed}
                                         />
                                     ))}
                                 </div>
@@ -871,6 +1236,12 @@ export default function Dashboard({
                                             nowMs={nowMs}
                                             yellowMinutes={yellowMinutes}
                                             redMinutes={redMinutes}
+                                            activeCashierName={activeCashierName}
+                                            busyAction={orderActionBusy[order.id] || null}
+                                            onPrintKitchen={handlePrintKitchen}
+                                            onReprintKitchen={handleReprintKitchen}
+                                            onOpenReceipt={handleOpenCustomerReceipt}
+                                            onMarkServed={handleMarkServed}
                                         />
                                     ))}
                                 </div>
@@ -1248,6 +1619,9 @@ export default function Dashboard({
                                             <th scope="col" className="px-4 py-3">
                                                 Kasir Jaga
                                             </th>
+                                            <th scope="col" className="px-4 py-3 text-right">
+                                                Aksi
+                                            </th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-border">
@@ -1286,6 +1660,21 @@ export default function Dashboard({
                                                 </td>
                                                 <td className="px-4 py-3 text-xs font-semibold text-ink">
                                                     {order.cashier_name_snapshot || 'Mandiri QR'}
+                                                </td>
+                                                <td className="px-4 py-3 text-right">
+                                                    <button
+                                                        type="button"
+                                                        disabled={Boolean(orderActionBusy[order.id])}
+                                                        onClick={() => handleOpenCustomerReceipt(order)}
+                                                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                                                    >
+                                                        <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                                        <span>
+                                                            {orderActionBusy[order.id] === 'receipt'
+                                                                ? 'Memuat...'
+                                                                : 'Struk'}
+                                                        </span>
+                                                    </button>
                                                 </td>
                                             </tr>
                                         ))}
@@ -1547,13 +1936,27 @@ export default function Dashboard({
                 onClose={() => setManualModalOpen(false)}
                 tables={tables}
                 categories={categories}
-                menuItems={menuItems}
+                menuItems={menuItemsState}
                 queues={queues}
                 nowMs={nowMs}
                 activeCashierName={activeCashierName}
                 onOrderCreated={async () => {
                     await refreshPoll();
                 }}
+            />
+
+            <MenuAvailabilityModal
+                open={menuModalOpen}
+                onClose={() => setMenuModalOpen(false)}
+                categories={categories}
+                menuItems={menuItemsState}
+                onMenuToggled={handleMenuToggled}
+            />
+
+            <ReceiptPreviewModal
+                open={Boolean(receiptPreview)}
+                onClose={() => setReceiptPreview(null)}
+                receipt={receiptPreview}
             />
         </div>
     );
