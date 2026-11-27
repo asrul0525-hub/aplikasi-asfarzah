@@ -14,11 +14,13 @@ const KIND_FILTERS = [
 function getActionBadgeClass(action) {
     switch (action) {
         case 'cashier_duty_started':
+        case 'cashier_duty_switched':
             return 'bg-info-tint text-info-text';
-        case 'kitchen_reprinted':
+        case 'kitchen_ticket_reprinted':
             return 'bg-warning-tint text-warning-text';
         case 'order_refunded_partial':
         case 'order_refunded_full':
+        case 'midtrans_late_settlement_ignored':
             return 'bg-danger-tint text-danger-text';
         case 'owner_transfer_refund_paid':
         case 'cashier_day_closed':

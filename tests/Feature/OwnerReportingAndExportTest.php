@@ -19,11 +19,11 @@ use App\Models\ExpenseCategory;
 use App\Models\MenuCategory;
 use App\Models\MenuItem;
 use App\Models\Order;
-use App\Models\OrderAuditLog;
 use App\Models\OrderItem;
 use App\Models\OrderRefund;
 use App\Models\Payment;
 use App\Models\User;
+use App\Services\KitchenPrintService;
 use App\Services\OwnerReportService;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
@@ -644,12 +644,19 @@ class OwnerReportingAndExportTest extends TestCase
     public function test_owner_audit_logs_merges_order_audit_and_cashier_duty_logs(): void
     {
         $jakartaNow = CarbonImmutable::create(2026, 11, 27, 15, 0, 0, 'Asia/Jakarta');
-        $this->travelTo($jakartaNow);
+        $this->travelTo($jakartaNow->subMinutes(20));
         $this->seed();
 
         $owner = User::where('role', UserRole::Owner)->firstOrFail();
         $cashier = User::where('role', UserRole::Cashier)->firstOrFail();
         $table = DiningTable::where('tipe', TableType::Takeaway)->firstOrFail();
+
+        // Trigger real CashierDutyService::switchDutyName via endpoint (creates CashierDutyLog + cashier_duty_switched OrderAuditLog)
+        $this->actingAs($cashier)
+            ->postJson('/kasir/duty-name', ['cashier_name' => 'Sari'])
+            ->assertOk();
+
+        $dutyLog = CashierDutyLog::query()->latest('id')->firstOrFail();
 
         $order = $this->createPaidOrderWithPayment(
             orderCode: 'ASF-261127-AUD01',
@@ -667,27 +674,12 @@ class OwnerReportingAndExportTest extends TestCase
             customerName: 'Tono'
         );
 
-        $dutyLog = CashierDutyLog::create([
-            'user_id' => $cashier->id,
-            'cashier_name' => 'Sari',
-            'started_at' => $jakartaNow->subMinutes(20),
-            'ended_at' => null,
-        ]);
-
-        $auditLog = OrderAuditLog::create([
-            'order_id' => $order->id,
-            'action' => 'kitchen_reprinted',
-            'actor_user_id' => $cashier->id,
-            'cashier_name_snapshot' => 'Sari',
-            'reason' => 'Kertas thermal macet',
-            'metadata' => ['queue_number' => 4],
-        ]);
-        $auditLog->forceFill([
-            'created_at' => $jakartaNow->subMinutes(5),
-            'updated_at' => $jakartaNow->subMinutes(5),
-        ])->save();
+        // Trigger real KitchenPrintService::recordReprint (records kitchen_ticket_reprinted)
+        $this->travelTo($jakartaNow->subMinutes(5));
+        app(KitchenPrintService::class)->recordReprint($order, 'Sari', $cashier);
 
         // Out-of-range duty log should be excluded
+        $this->travelTo($jakartaNow);
         CashierDutyLog::create([
             'user_id' => $cashier->id,
             'cashier_name' => 'Lama',
@@ -698,15 +690,18 @@ class OwnerReportingAndExportTest extends TestCase
         $this->actingAs($owner)
             ->get('/owner/audit-logs?from=2026-11-27&to=2026-11-27')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page
-                ->component('Owner/AuditLogs')
-                ->has('logs', 2)
-                ->where('logs.0.kind', 'order_audit')
-                ->where('logs.0.action', 'kitchen_reprinted')
-                ->where('logs.0.order_code', 'ASF-261127-AUD01')
-                ->where('logs.1.kind', 'cashier_duty')
-                ->where('logs.1.cashier_name_snapshot', 'Sari')
-            );
+            ->assertInertia(function (Assert $page): void {
+                $page->component('Owner/AuditLogs')
+                    ->has('logs', 3)
+                    ->where('logs.0.kind', 'order_audit')
+                    ->where('logs.0.action', 'kitchen_ticket_reprinted')
+                    ->where('logs.0.action_label', 'Cetak Ulang Dapur')
+                    ->where('logs.0.order_code', 'ASF-261127-AUD01');
+
+                $actions = array_column($page->toArray()['props']['logs'], 'action');
+                $this->assertContains('cashier_duty_switched', $actions);
+                $this->assertContains('cashier_duty_started', $actions);
+            });
 
         $this->actingAs($owner)
             ->get('/owner/audit-logs?from=2026-11-27&to=2026-11-27&kind=cashier_duty')
@@ -715,6 +710,30 @@ class OwnerReportingAndExportTest extends TestCase
                 ->component('Owner/AuditLogs')
                 ->has('logs', 1)
                 ->where('logs.0.id', 'duty-'.$dutyLog->id)
+                ->where('logs.0.action', 'cashier_duty_started')
+                ->where('logs.0.action_label', 'Mulai Shift Kasir Jaga')
+            );
+
+        $this->actingAs($owner)
+            ->get('/owner/audit-logs?from=2026-11-27&to=2026-11-27&action=kitchen_ticket_reprinted')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Owner/AuditLogs')
+                ->has('logs', 1)
+                ->where('logs.0.action', 'kitchen_ticket_reprinted')
+                ->where('logs.0.action_label', 'Cetak Ulang Dapur')
+                ->where('logs.0.order_code', 'ASF-261127-AUD01')
+            );
+
+        $this->actingAs($owner)
+            ->get('/owner/audit-logs?from=2026-11-27&to=2026-11-27&action=cashier_duty_switched')
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Owner/AuditLogs')
+                ->has('logs', 1)
+                ->where('logs.0.action', 'cashier_duty_switched')
+                ->where('logs.0.action_label', 'Pergantian Kasir Jaga')
+                ->where('logs.0.cashier_name_snapshot', 'Sari')
             );
     }
 

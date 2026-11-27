@@ -13,8 +13,9 @@ use Inertia\Response;
 class OwnerAuditController extends Controller
 {
     private const ACTION_LABELS = [
-        'cashier_duty_started' => 'Pergantian Kasir Jaga',
-        'kitchen_reprinted' => 'Cetak Ulang Dapur',
+        'cashier_duty_started' => 'Mulai Shift Kasir Jaga',
+        'cashier_duty_switched' => 'Pergantian Kasir Jaga',
+        'kitchen_ticket_reprinted' => 'Cetak Ulang Dapur',
         'fallback_non_cash_confirmed' => 'Pembayaran Non-Tunai Cadangan',
         'order_refunded_partial' => 'Refund Parsial',
         'order_refunded_full' => 'Pembatalan & Refund Penuh',
