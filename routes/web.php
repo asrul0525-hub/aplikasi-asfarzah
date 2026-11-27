@@ -14,11 +14,15 @@ use App\Http\Controllers\Customer\OrderStatusController;
 use App\Http\Controllers\Owner\DiningTableController;
 use App\Http\Controllers\Owner\MenuCategoryController;
 use App\Http\Controllers\Owner\MenuItemController;
+use App\Http\Controllers\Owner\OwnerAccountController;
+use App\Http\Controllers\Owner\OwnerAuditController;
+use App\Http\Controllers\Owner\OwnerDashboardController;
+use App\Http\Controllers\Owner\OwnerExpenseController;
+use App\Http\Controllers\Owner\OwnerRefundController;
 use App\Http\Controllers\Owner\SettingsController;
 use App\Http\Controllers\Webhooks\MidtransWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::get('/', fn (Request $request) => redirect(AuthenticatedSessionController::resolveEntryPath($request)));
 
@@ -69,8 +73,22 @@ Route::middleware('auth')->group(function () {
         ->prefix('owner')
         ->name('owner.')
         ->group(function () {
-            Route::get('/dashboard', fn () => Inertia::render('Owner/Dashboard'))->name('dashboard');
-            Route::get('/expenses', fn () => Inertia::render('Owner/Dashboard'))->name('expenses.index');
+            Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/exports', [OwnerDashboardController::class, 'export'])->name('exports');
+
+            Route::get('/expenses', [OwnerExpenseController::class, 'index'])->name('expenses.index');
+            Route::post('/expenses', [OwnerExpenseController::class, 'store'])->name('expenses.store');
+            Route::delete('/expenses/{expense}', [OwnerExpenseController::class, 'destroy'])->name('expenses.destroy');
+            Route::post('/expense-categories', [OwnerExpenseController::class, 'storeCategory'])->name('expense-categories.store');
+            Route::patch('/expense-categories/{expenseCategory}/toggle', [OwnerExpenseController::class, 'toggleCategory'])->name('expense-categories.toggle');
+
+            Route::get('/refunds', [OwnerRefundController::class, 'index'])->name('refunds.index');
+            Route::patch('/refunds/{orderRefund}/mark-transferred', [OwnerRefundController::class, 'markTransferred'])->name('refunds.mark-transferred');
+
+            Route::get('/audit-logs', [OwnerAuditController::class, 'index'])->name('audit-logs.index');
+
+            Route::get('/accounts', [OwnerAccountController::class, 'index'])->name('accounts.index');
+            Route::put('/accounts/{user}/password', [OwnerAccountController::class, 'updatePassword'])->name('accounts.password.update');
 
             Route::get('/menus', [MenuItemController::class, 'index'])->name('menus.index');
             Route::post('/categories', [MenuCategoryController::class, 'store'])->name('categories.store');

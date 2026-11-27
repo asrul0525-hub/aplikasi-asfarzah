@@ -3,13 +3,17 @@ import {
     AlertCircle,
     ArrowRightLeft,
     CheckCircle2,
+    History,
+    KeyRound,
     LayoutDashboard,
     LogOut,
     Menu,
     QrCode,
+    RotateCcw,
     Settings,
     Store,
     UtensilsCrossed,
+    Wallet,
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -17,9 +21,21 @@ import { useEffect, useState } from 'react';
 const NAV_ITEMS = [
     {
         href: '/owner/dashboard',
-        label: 'Dashboard',
+        label: 'Dashboard & Laporan',
         icon: LayoutDashboard,
         matchPrefix: '/owner/dashboard',
+    },
+    {
+        href: '/owner/expenses',
+        label: 'Pengeluaran',
+        icon: Wallet,
+        matchPrefix: '/owner/expenses',
+    },
+    {
+        href: '/owner/refunds',
+        label: 'Refund Transfer',
+        icon: RotateCcw,
+        matchPrefix: '/owner/refunds',
     },
     {
         href: '/owner/menus',
@@ -32,6 +48,18 @@ const NAV_ITEMS = [
         label: 'Meja & Stiker QR',
         icon: QrCode,
         matchPrefix: '/owner/tables',
+    },
+    {
+        href: '/owner/audit-logs',
+        label: 'Log Audit',
+        icon: History,
+        matchPrefix: '/owner/audit-logs',
+    },
+    {
+        href: '/owner/accounts',
+        label: 'Akun & Sandi',
+        icon: KeyRound,
+        matchPrefix: '/owner/accounts',
     },
     {
         href: '/owner/settings',
@@ -85,7 +113,7 @@ export default function OwnerShell({ title, subtitle = null, headerActions = nul
     function renderSidebarContent() {
         return (
             <div className="flex h-full flex-col justify-between">
-                <div>
+                <div className="min-h-0 flex-1 overflow-y-auto">
                     <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
                         <div className="flex items-center gap-3">
                             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
@@ -103,7 +131,7 @@ export default function OwnerShell({ title, subtitle = null, headerActions = nul
                             type="button"
                             onClick={() => setMobileMenuOpen(false)}
                             aria-label="Tutup menu navigasi"
-                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-ink-secondary hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:hidden"
                         >
                             <X className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                         </button>
@@ -231,7 +259,7 @@ export default function OwnerShell({ title, subtitle = null, headerActions = nul
                                         type="button"
                                         onClick={() => setDismissedFlash((prev) => ({ ...prev, success: flashSuccess }))}
                                         aria-label="Tutup pemberitahuan"
-                                        className="rounded-md p-1 hover:bg-surface/50"
+                                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-surface/50"
                                     >
                                         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                                     </button>
@@ -251,7 +279,7 @@ export default function OwnerShell({ title, subtitle = null, headerActions = nul
                                         type="button"
                                         onClick={() => setDismissedFlash((prev) => ({ ...prev, error: flashError }))}
                                         aria-label="Tutup pesan kesalahan"
-                                        className="rounded-md p-1 hover:bg-surface/50"
+                                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md hover:bg-surface/50"
                                     >
                                         <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                                     </button>
@@ -268,7 +296,7 @@ export default function OwnerShell({ title, subtitle = null, headerActions = nul
                             )}
                         </div>
                         {headerActions && (
-                            <div className="flex flex-wrap items-center gap-3 shrink-0">{headerActions}</div>
+                            <div className="flex shrink-0 flex-wrap items-center gap-3">{headerActions}</div>
                         )}
                     </div>
 

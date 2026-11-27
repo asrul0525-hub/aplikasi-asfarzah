@@ -38,13 +38,56 @@ export function formatTimeWib(isoString: string | null | undefined): string {
         timeZone: 'Asia/Jakarta',
         hour: '2-digit',
         minute: '2-digit',
-        hour12: false,
+        hourCycle: 'h23',
     }).formatToParts(new Date(parsed));
 
     const hour = parts.find((part) => part.type === 'hour')?.value ?? '00';
     const minute = parts.find((part) => part.type === 'minute')?.value ?? '00';
 
     return `${hour}:${minute} WIB`;
+}
+
+export function formatDateId(dateString: string | null | undefined): string {
+    if (!dateString) {
+        return '—';
+    }
+
+    const parsed = new Date(`${dateString}T12:00:00+07:00`);
+    if (Number.isNaN(parsed.getTime())) {
+        return dateString;
+    }
+
+    return new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+    }).format(parsed);
+}
+
+export function formatDateTimeWib(isoString: string | null | undefined): string {
+    if (!isoString) {
+        return '—';
+    }
+
+    const parsed = Date.parse(isoString);
+    if (Number.isNaN(parsed)) {
+        return '—';
+    }
+
+    const parts = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+    }).formatToParts(new Date(parsed));
+
+    const get = (type: string): string => parts.find((part) => part.type === type)?.value ?? '';
+
+    return `${get('day')} ${get('month')} ${get('year')} · ${get('hour')}:${get('minute')} WIB`;
 }
 
 export function getRemainingSeconds(targetIso: string | null | undefined, nowMs: number = Date.now()): number {
