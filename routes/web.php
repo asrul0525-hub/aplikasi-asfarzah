@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Cashier\CashierClosingController;
 use App\Http\Controllers\Cashier\CashierDutyController;
+use App\Http\Controllers\Cashier\CashierExpenseController;
 use App\Http\Controllers\Cashier\CashierManualOrderController;
 use App\Http\Controllers\Cashier\CashierMenuAvailabilityController;
 use App\Http\Controllers\Cashier\CashierPrintController;
@@ -57,6 +59,10 @@ Route::middleware('auth')->group(function () {
             Route::post('/orders/{order}/refund', [CashierRefundController::class, 'store'])->name('orders.refund');
             Route::post('/manual-orders', [CashierManualOrderController::class, 'store'])->name('manual-orders.store');
             Route::patch('/menus/{menuItem}/toggle-availability', [CashierMenuAvailabilityController::class, 'toggle'])->name('menus.toggle-availability');
+            Route::get('/expenses', [CashierExpenseController::class, 'index'])->name('expenses.index');
+            Route::post('/expenses', [CashierExpenseController::class, 'store'])->name('expenses.store');
+            Route::get('/closing', [CashierClosingController::class, 'index'])->name('closing.index');
+            Route::post('/closing', [CashierClosingController::class, 'store'])->name('closing.store');
         });
 
     Route::middleware('role.owner')
@@ -64,6 +70,7 @@ Route::middleware('auth')->group(function () {
         ->name('owner.')
         ->group(function () {
             Route::get('/dashboard', fn () => Inertia::render('Owner/Dashboard'))->name('dashboard');
+            Route::get('/expenses', fn () => Inertia::render('Owner/Dashboard'))->name('expenses.index');
 
             Route::get('/menus', [MenuItemController::class, 'index'])->name('menus.index');
             Route::post('/categories', [MenuCategoryController::class, 'store'])->name('categories.store');

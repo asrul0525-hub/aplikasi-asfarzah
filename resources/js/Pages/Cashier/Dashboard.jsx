@@ -5,6 +5,7 @@ import {
     ArrowLeftRight,
     Ban,
     Banknote,
+    Calculator,
     CheckCircle2,
     Clock,
     Eye,
@@ -20,6 +21,7 @@ import {
     Store,
     UserCheck,
     UtensilsCrossed,
+    Wallet,
 } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import AudioAlertToggle, { playNewOrderChime } from '../../Components/AudioAlertToggle';
@@ -1124,6 +1126,30 @@ export default function Dashboard({
                                 </span>
                             )}
                         </button>
+
+                        <Link
+                            href="/kasir/expenses"
+                            className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        >
+                            <Wallet
+                                className="h-4 w-4 text-warning-text"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                            <span>Kas Keluar Laci</span>
+                        </Link>
+
+                        <Link
+                            href="/kasir/closing"
+                            className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                        >
+                            <Calculator
+                                className="h-4 w-4 text-brand"
+                                strokeWidth={1.75}
+                                aria-hidden="true"
+                            />
+                            <span>Tutup Kasir</span>
+                        </Link>
 
                         {isOwner && (
                             <Link
