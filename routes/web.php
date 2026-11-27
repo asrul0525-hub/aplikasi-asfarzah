@@ -6,6 +6,7 @@ use App\Http\Controllers\Cashier\CashierManualOrderController;
 use App\Http\Controllers\Cashier\CashierMenuAvailabilityController;
 use App\Http\Controllers\Cashier\CashierPrintController;
 use App\Http\Controllers\Cashier\CashierQueueController;
+use App\Http\Controllers\Cashier\CashierRefundController;
 use App\Http\Controllers\Customer\CustomerOrderController;
 use App\Http\Controllers\Customer\OrderStatusController;
 use App\Http\Controllers\Owner\DiningTableController;
@@ -53,6 +54,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/orders/{order}/reprint-kitchen', [CashierPrintController::class, 'reprintKitchen'])->name('orders.reprint-kitchen');
             Route::get('/orders/{order}/customer-receipt', [CashierPrintController::class, 'customerReceipt'])->name('orders.customer-receipt');
             Route::post('/orders/{order}/mark-served', [CashierPrintController::class, 'markServed'])->name('orders.mark-served');
+            Route::post('/orders/{order}/refund', [CashierRefundController::class, 'store'])->name('orders.refund');
             Route::post('/manual-orders', [CashierManualOrderController::class, 'store'])->name('manual-orders.store');
             Route::patch('/menus/{menuItem}/toggle-availability', [CashierMenuAvailabilityController::class, 'toggle'])->name('menus.toggle-availability');
         });

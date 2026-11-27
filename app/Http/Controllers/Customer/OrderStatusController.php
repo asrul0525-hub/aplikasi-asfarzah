@@ -7,6 +7,7 @@ use App\Enums\TableType;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderRefund;
 use App\Services\OrderCreationService;
 use App\Services\SettingsService;
 use Illuminate\Http\JsonResponse;
@@ -91,7 +92,7 @@ class OrderStatusController extends Controller
         }
 
         return Order::query()
-            ->with(['diningTable', 'items', 'latestPayment'])
+            ->with(['diningTable', 'items', 'latestPayment', 'refunds'])
             ->where('public_token', $token)
             ->firstOrFail();
     }
@@ -102,6 +103,8 @@ class OrderStatusController extends Controller
      */
     private function serializeOrder(Order $order, array $store): array
     {
+        $order->loadMissing(['diningTable', 'items', 'latestPayment', 'refunds']);
+
         $yellowMinutes = (int) ($store['warning_yellow_minutes'] ?? 15);
         $nowTimestamp = now()->getTimestamp();
         $paidTimestamp = $order->paid_at?->getTimestamp();
@@ -172,6 +175,20 @@ class OrderStatusController extends Controller
                     'active_quantity' => max(0, $item->quantity - $item->cancelled_quantity),
                     'subtotal' => $item->subtotal,
                     'notes' => $item->notes,
+                ])
+                ->all(),
+            'refunds' => $order->refunds
+                ->sortBy('id')
+                ->values()
+                ->map(static fn (OrderRefund $refund): array => [
+                    'id' => $refund->id,
+                    'refund_type' => $refund->refund_type->value,
+                    'refund_method' => $refund->refund_method->value,
+                    'refund_amount' => $refund->refund_amount,
+                    'reason' => $refund->reason,
+                    'owner_transfer_status' => $refund->owner_transfer_status?->value,
+                    'transferred_at' => $refund->transferred_at?->toIso8601String(),
+                    'created_at' => $refund->created_at?->toIso8601String(),
                 ])
                 ->all(),
         ];

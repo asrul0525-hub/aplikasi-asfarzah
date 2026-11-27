@@ -11,6 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class OrderRefund extends Model
 {
+    /**
+     * Transient flag signaling that the order had already been printed to the kitchen prior to refund.
+     */
+    public bool $requiresKitchenCorrection = false;
+
     protected $fillable = [
         'order_id',
         'refund_type',

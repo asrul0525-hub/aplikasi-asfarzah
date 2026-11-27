@@ -569,7 +569,7 @@ export default function OrderStatus({
                     {isCancelledOrExpired && (
                         <section className="bg-danger-tint border border-danger/25 rounded-xl p-5 text-center space-y-4">
                             <div className="w-12 h-12 rounded-xl bg-danger text-white flex items-center justify-center mx-auto">
-                                <AlertCircle className="w-6 h-6" strokeWidth={1.75} />
+                                <AlertCircle className="w-6 h-6" strokeWidth={1.75} aria-hidden="true" />
                             </div>
                             <div className="space-y-1">
                                 <h2 className="text-lg font-bold text-danger-text">{statusMeta.label}</h2>
@@ -579,9 +579,91 @@ export default function OrderStatus({
                                 href={reorderUrl}
                                 className="min-h-11 px-5 rounded-lg bg-brand hover:bg-brand-hover text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-brand focus:ring-offset-2"
                             >
-                                <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
+                                <RotateCcw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                                 <span>Pesan Ulang</span>
                             </Link>
+                        </section>
+                    )}
+
+                    {(order.refunded_amount > 0 || (order.refunds || []).length > 0) && (
+                        <section className="bg-surface border border-border rounded-xl p-4 space-y-3">
+                            <div className="flex items-center justify-between gap-2 pb-2 border-b border-border">
+                                <h2 className="text-sm font-bold text-ink inline-flex items-center gap-2">
+                                    <RotateCcw className="w-4 h-4 text-danger-text" strokeWidth={1.75} aria-hidden="true" />
+                                    <span>Status Pengembalian Dana</span>
+                                </h2>
+                                <span className="px-2.5 py-0.5 rounded-full bg-danger-tint text-danger-text text-xs font-bold tabular-nums">
+                                    -{formatRupiah(order.refunded_amount)}
+                                </span>
+                            </div>
+
+                            {(order.refunds || []).length > 0 ? (
+                                <ul className="divide-y divide-border">
+                                    {order.refunds.map((refund) => {
+                                        const isFullRefund = refund.refund_type === 'full';
+                                        const isOwnerTransfer = refund.refund_method === 'owner_transfer';
+                                        const isTransferred = refund.owner_transfer_status === 'transferred';
+
+                                        return (
+                                            <li key={refund.id} className="py-2.5 first:pt-0 last:pb-0 space-y-1.5">
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="min-w-0 space-y-1">
+                                                        <div className="flex flex-wrap items-center gap-1.5">
+                                                            <span className="inline-flex rounded-full bg-danger-tint px-2.5 py-0.5 text-[11px] font-bold text-danger-text">
+                                                                {isFullRefund ? 'Pembatalan Penuh' : 'Pembatalan Sebagian'}
+                                                            </span>
+                                                            {isOwnerTransfer && (
+                                                                <span
+                                                                    className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                                                                        isTransferred
+                                                                            ? 'bg-success-tint text-success-text'
+                                                                            : 'bg-warning-tint text-warning-text border border-warning-border'
+                                                                    }`}
+                                                                >
+                                                                    {isTransferred
+                                                                        ? 'Sudah Ditransfer Owner'
+                                                                        : 'Menunggu Transfer Owner'}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <p className="text-xs font-semibold text-ink">
+                                                            Metode:{' '}
+                                                            {isOwnerTransfer
+                                                                ? 'Transfer Manual oleh Owner'
+                                                                : 'Tunai di Kasir'}
+                                                        </p>
+                                                    </div>
+
+                                                    <div className="text-right shrink-0 tabular-nums">
+                                                        <span className="block text-sm font-extrabold text-danger-text">
+                                                            {formatRupiah(refund.refund_amount)}
+                                                        </span>
+                                                        {refund.created_at && (
+                                                            <span className="block text-[11px] font-mono text-ink-muted">
+                                                                {formatTimeWib(refund.created_at)}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <p className="text-xs text-ink-secondary">
+                                                    Alasan: <span className="text-ink">{refund.reason}</span>
+                                                </p>
+
+                                                {isOwnerTransfer && isTransferred && refund.transferred_at && (
+                                                    <p className="text-[11px] font-medium text-success-text tabular-nums">
+                                                        Ditransfer pada {formatTimeWib(refund.transferred_at)}
+                                                    </p>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            ) : (
+                                <p className="text-xs text-ink-secondary tabular-nums">
+                                    Total pengembalian dana tercatat: {formatRupiah(order.refunded_amount)}.
+                                </p>
+                            )}
                         </section>
                     )}
 
@@ -618,13 +700,26 @@ export default function OrderStatus({
                                                     <p className="text-xs text-ink-secondary">Catatan: {item.notes}</p>
                                                 )}
                                             </div>
-                                            <span
-                                                className={`text-sm font-semibold tabular-nums shrink-0 ${
-                                                    fullyCancelled ? 'line-through text-ink-muted' : 'text-ink'
-                                                }`}
-                                            >
-                                                {formatRupiah(item.subtotal)}
-                                            </span>
+                                            <div className="text-right shrink-0 tabular-nums">
+                                                {partiallyCancelled ? (
+                                                    <div className="flex flex-wrap items-baseline justify-end gap-1.5">
+                                                        <span className="text-xs line-through text-ink-muted">
+                                                            {formatRupiah(item.subtotal)}
+                                                        </span>
+                                                        <span className="text-sm font-semibold text-ink">
+                                                            {formatRupiah(item.active_quantity * item.unit_price)}
+                                                        </span>
+                                                    </div>
+                                                ) : (
+                                                    <span
+                                                        className={`text-sm font-semibold ${
+                                                            fullyCancelled ? 'line-through text-ink-muted' : 'text-ink'
+                                                        }`}
+                                                    >
+                                                        {formatRupiah(item.subtotal)}
+                                                    </span>
+                                                )}
+                                            </div>
                                         </div>
 
                                         {(fullyCancelled || partiallyCancelled) && (

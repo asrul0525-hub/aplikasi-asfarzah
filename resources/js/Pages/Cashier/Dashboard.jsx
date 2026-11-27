@@ -15,6 +15,7 @@ import {
     Printer,
     QrCode,
     RefreshCw,
+    RotateCcw,
     ShoppingBag,
     Store,
     UserCheck,
@@ -37,6 +38,7 @@ import {
 import { sendToRawbt } from '../../lib/rawbt';
 import ManualOrderModal from './ManualOrderModal';
 import MenuAvailabilityModal from './MenuAvailabilityModal';
+import RefundModal from './RefundModal';
 
 const POLL_INTERVAL_MS = 4000;
 const FALLBACK_CHANNELS = ['Transfer BCA', 'EDC', 'QRIS Statis'];
@@ -97,6 +99,7 @@ function ActiveQueueCard({
     onReprintKitchen,
     onOpenReceipt,
     onMarkServed,
+    onOpenRefund,
 }) {
     const elapsedMinutes = computeElapsedMinutes(order.paid_at, nowMs);
     const delayLevel = getDelayLevel(elapsedMinutes, yellowMinutes, redMinutes);
@@ -158,6 +161,12 @@ function ActiveQueueCard({
                         {paymentLabel}
                         {fallbackChannel ? ` · ${fallbackChannel}` : ''}
                     </span>
+
+                    {order.refunded_amount > 0 && (
+                        <span className="inline-flex items-center rounded-full border border-danger/25 bg-danger-tint px-2.5 py-0.5 text-xs font-bold text-danger-text tabular-nums">
+                            Refund Parsial -{formatRupiah(order.refunded_amount)}
+                        </span>
+                    )}
                 </div>
             </div>
 
@@ -179,22 +188,43 @@ function ActiveQueueCard({
             )}
 
             <ul className="space-y-1.5 border-t border-border pt-3 text-sm">
-                {(order.items || []).map((item) => (
-                    <li key={item.id} className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                            <p className="font-semibold text-ink">
-                                <span className="font-mono tabular-nums">{item.active_quantity}x</span>{' '}
-                                {item.menu_name}
-                            </p>
-                            {item.notes && (
-                                <p className="text-xs text-ink-secondary">Catatan: {item.notes}</p>
-                            )}
-                        </div>
-                        <span className="shrink-0 text-xs font-semibold text-ink-secondary tabular-nums">
-                            {formatRupiah(item.subtotal)}
-                        </span>
-                    </li>
-                ))}
+                {(order.items || []).map((item) => {
+                    const hasCancelled = Number(item.cancelled_quantity || 0) > 0;
+                    const fullyCancelled = Number(item.active_quantity || 0) === 0;
+                    const activeSubtotal = Number(item.active_quantity || 0) * Number(item.unit_price || 0);
+
+                    return (
+                        <li key={item.id} className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    <p
+                                        className={`font-semibold ${
+                                            fullyCancelled ? 'line-through text-ink-muted' : 'text-ink'
+                                        }`}
+                                    >
+                                        <span className="font-mono tabular-nums">{item.active_quantity}x</span>{' '}
+                                        {item.menu_name}
+                                    </p>
+                                    {hasCancelled && (
+                                        <span className="inline-flex items-center rounded-full bg-danger-tint px-2 py-0.5 text-[11px] font-bold text-danger-text tabular-nums">
+                                            Batal {item.cancelled_quantity}x
+                                        </span>
+                                    )}
+                                </div>
+                                {item.notes && (
+                                    <p className="text-xs text-ink-secondary">Catatan: {item.notes}</p>
+                                )}
+                            </div>
+                            <span
+                                className={`shrink-0 text-xs font-semibold tabular-nums ${
+                                    fullyCancelled ? 'line-through text-ink-muted' : 'text-ink-secondary'
+                                }`}
+                            >
+                                {formatRupiah(activeSubtotal)}
+                            </span>
+                        </li>
+                    );
+                })}
             </ul>
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs text-ink-secondary">
@@ -233,6 +263,16 @@ function ActiveQueueCard({
                             <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                             <span>{busyAction === 'receipt' ? 'Memuat...' : 'Struk'}</span>
                         </button>
+
+                        <button
+                            type="button"
+                            disabled={!activeCashierName || isBusy}
+                            onClick={() => onOpenRefund(order)}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-danger/40 bg-danger-tint/60 px-3.5 text-sm font-semibold text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Batalkan / Refund</span>
+                        </button>
                     </>
                 )}
 
@@ -266,6 +306,16 @@ function ActiveQueueCard({
                         >
                             <FileText className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
                             <span>{busyAction === 'receipt' ? 'Memuat...' : 'Struk'}</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            disabled={!activeCashierName || isBusy}
+                            onClick={() => onOpenRefund(order)}
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-danger/40 bg-danger-tint/60 px-3.5 text-sm font-semibold text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                        >
+                            <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                            <span>Batalkan / Refund</span>
                         </button>
                     </>
                 )}
@@ -325,6 +375,7 @@ export default function Dashboard({
     const [receiptPreview, setReceiptPreview] = useState(null);
     const [lastPrintedReceipt, setLastPrintedReceipt] = useState(null);
     const [orderActionBusy, setOrderActionBusy] = useState({});
+    const [refundTargetOrder, setRefundTargetOrder] = useState(null);
 
     // Cash confirmation state (Menunggu Bayar tab)
     const [selectedCashOrderId, setSelectedCashOrderId] = useState(
@@ -543,6 +594,7 @@ export default function Dashboard({
         setManualModalOpen(false);
         setMenuModalOpen(false);
         setReceiptPreview(null);
+        setRefundTargetOrder(null);
     }
 
     function openDutyModal() {
@@ -570,6 +622,11 @@ export default function Dashboard({
     function openReceiptPreviewModal(receipt) {
         closeAllModals();
         setReceiptPreview(receipt);
+    }
+
+    function openRefundModal(order) {
+        closeAllModals();
+        setRefundTargetOrder(order);
     }
 
     function setBusyForOrder(orderId, action) {
@@ -760,6 +817,58 @@ export default function Dashboard({
             setFeedbackMessage(message);
             setFeedbackError(null);
         }
+    }
+
+    async function handleRefundCompleted(data) {
+        const correction = data?.kitchen_correction;
+        if (correction && data?.order) {
+            const receipt = buildReceiptPayload(
+                data.order,
+                {
+                    order: data.order,
+                    escpos_payload: correction.escpos_payload,
+                    preview_text: correction.preview_text,
+                },
+                {
+                    titlePrefix: 'Slip Koreksi Dapur',
+                    badgeLabel: '[KOREKSI / BATAL ITEM]',
+                    badgeTone: 'danger',
+                }
+            );
+            setLastPrintedReceipt(receipt);
+        } else {
+            setLastPrintedReceipt(null);
+        }
+
+        setFeedbackError(null);
+        setFeedbackMessage(data?.message || 'Pembatalan dan refund pesanan berhasil disimpan.');
+        await refreshPoll();
+    }
+
+    function handleOpenCorrectionPreview(data) {
+        const targetOrder = data?.order || refundTargetOrder;
+        const correction = data?.kitchen_correction;
+        if (!targetOrder || !correction) {
+            closeAllModals();
+            return;
+        }
+
+        const receipt = buildReceiptPayload(
+            targetOrder,
+            {
+                order: targetOrder,
+                escpos_payload: correction.escpos_payload,
+                preview_text: correction.preview_text,
+            },
+            {
+                titlePrefix: 'Slip Koreksi Dapur',
+                badgeLabel: '[KOREKSI / BATAL ITEM]',
+                badgeTone: 'danger',
+            }
+        );
+
+        setLastPrintedReceipt(receipt);
+        openReceiptPreviewModal(receipt);
     }
 
     async function handleSwitchDutyName(event) {
@@ -1091,7 +1200,7 @@ export default function Dashboard({
                         <div className="flex items-center gap-2.5">
                             <AlertTriangle className="h-5 w-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
                             <p className="font-semibold">
-                                Isi Nama Kasir Jaga terlebih dahulu sebelum membuat pesanan manual, mengonfirmasi pembayaran tunai, atau mengalihkan metode cadangan.
+                                Isi Nama Kasir Jaga terlebih dahulu sebelum membuat pesanan manual, mengonfirmasi pembayaran tunai, mengalihkan metode cadangan, mencetak dapur, atau memproses pembatalan/refund.
                             </p>
                         </div>
                         <button
@@ -1199,6 +1308,7 @@ export default function Dashboard({
                                             onReprintKitchen={handleReprintKitchen}
                                             onOpenReceipt={handleOpenCustomerReceipt}
                                             onMarkServed={handleMarkServed}
+                                            onOpenRefund={openRefundModal}
                                         />
                                     ))}
                                 </div>
@@ -1242,6 +1352,7 @@ export default function Dashboard({
                                             onReprintKitchen={handleReprintKitchen}
                                             onOpenReceipt={handleOpenCustomerReceipt}
                                             onMarkServed={handleMarkServed}
+                                            onOpenRefund={openRefundModal}
                                         />
                                     ))}
                                 </div>
@@ -1652,7 +1763,12 @@ export default function Dashboard({
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3 font-bold text-ink tabular-nums">
-                                                    {formatRupiah(order.net_amount)}
+                                                    <div>{formatRupiah(order.net_amount)}</div>
+                                                    {order.refunded_amount > 0 && (
+                                                        <div className="text-[11px] font-semibold text-danger-text">
+                                                            -Refund {formatRupiah(order.refunded_amount)}
+                                                        </div>
+                                                    )}
                                                 </td>
                                                 <td className="px-4 py-3 text-xs text-ink-secondary tabular-nums">
                                                     <div>Lunas: {formatTimeWib(order.paid_at)}</div>
@@ -1662,19 +1778,31 @@ export default function Dashboard({
                                                     {order.cashier_name_snapshot || 'Mandiri QR'}
                                                 </td>
                                                 <td className="px-4 py-3 text-right">
-                                                    <button
-                                                        type="button"
-                                                        disabled={Boolean(orderActionBusy[order.id])}
-                                                        onClick={() => handleOpenCustomerReceipt(order)}
-                                                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48]"
-                                                    >
-                                                        <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-                                                        <span>
-                                                            {orderActionBusy[order.id] === 'receipt'
-                                                                ? 'Memuat...'
-                                                                : 'Struk'}
-                                                        </span>
-                                                    </button>
+                                                    <div className="inline-flex flex-wrap items-center justify-end gap-2">
+                                                        <button
+                                                            type="button"
+                                                            disabled={Boolean(orderActionBusy[order.id])}
+                                                            onClick={() => handleOpenCustomerReceipt(order)}
+                                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-strong bg-surface px-3.5 text-xs font-semibold text-ink transition-colors hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                                                        >
+                                                            <FileText className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                                            <span>
+                                                                {orderActionBusy[order.id] === 'receipt'
+                                                                    ? 'Memuat...'
+                                                                    : 'Struk'}
+                                                            </span>
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            disabled={!activeCashierName || Boolean(orderActionBusy[order.id])}
+                                                            onClick={() => openRefundModal(order)}
+                                                            className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger/40 bg-danger-tint/60 px-3 text-xs font-semibold text-danger-text transition-colors hover:bg-danger-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-[0.48]"
+                                                        >
+                                                            <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                                            <span>Refund</span>
+                                                        </button>
+                                                    </div>
                                                 </td>
                                             </tr>
                                         ))}
@@ -1957,6 +2085,15 @@ export default function Dashboard({
                 open={Boolean(receiptPreview)}
                 onClose={() => setReceiptPreview(null)}
                 receipt={receiptPreview}
+            />
+
+            <RefundModal
+                open={Boolean(refundTargetOrder)}
+                onClose={() => setRefundTargetOrder(null)}
+                order={refundTargetOrder}
+                activeCashierName={activeCashierName}
+                onRefundCompleted={handleRefundCompleted}
+                onOpenCorrectionPreview={handleOpenCorrectionPreview}
             />
         </div>
     );
